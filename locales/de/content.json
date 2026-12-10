@@ -82,7 +82,9 @@
     "downloadZip": "ZIP (HTML, Markdown und Bilder)",
     "coverSite": "Das Titelbild stammt von der Seite Ihrer Website, die diesem Thema am nächsten ist.",
     "coverUser": "Dieses Titelbild haben Sie hochgeladen.",
-    "regenerateLeft": "Neu schreiben ({{left}}/{{limit}} übrig)"
+    "regenerateLeft": "Neu schreiben ({{left}}/{{limit}} übrig)",
+    "coverPlanOnly": "In der Testphase werden keine Titelbilder erstellt. Über „Titelbild ändern“ können Sie ein eigenes Bild hinzufügen; in den Paketen erhält jeder Artikel automatisch ein Titelbild.",
+    "coverPlanLink": "Pakete ansehen"
   },
   "reject": {
     "title": "Warum lehnen Sie diesen Artikel ab?",

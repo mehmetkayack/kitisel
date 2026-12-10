@@ -145,7 +145,7 @@ function VerificationPanel({ article }: { article: ArticleDto }) {
   );
 }
 
-function Preview({ article }: { article: ArticleDto }) {
+function Preview({ article, coverImages }: { article: ArticleDto; coverImages: boolean }) {
   const { t } = useTranslation('content');
   const fmt = useFormatters();
   // Sunucuda sanitize-html ile temizlendi; istemcide ikinci kez DOMPurify (Bölüm 10).
@@ -166,6 +166,14 @@ function Preview({ article }: { article: ArticleDto }) {
             </figcaption>
           ) : null}
         </figure>
+      ) : !coverImages ? (
+        // Deneme hesabında kapak üretilmez: kullanıcı yükleyebilir ya da paket seçebilir
+        <p className="rounded-card border border-dashed border-border p-4 text-sm text-ink-muted">
+          {t('review.coverPlanOnly')}{' '}
+          <Link to="/app/billing" className="font-medium text-primary underline-offset-2 hover:underline">
+            {t('review.coverPlanLink')}
+          </Link>
+        </p>
       ) : null}
       <h1 className="text-2xl font-bold text-ink sm:text-3xl">{article.title}</h1>
       <p className="text-sm text-ink-muted">
@@ -423,7 +431,7 @@ export default function ContentDetailPage() {
       {header}
       {statusAlert}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <Preview article={article} />
+        <Preview article={article} coverImages={d.coverImages} />
         <aside className="flex flex-col gap-4 lg:sticky lg:top-4 lg:self-start" aria-label={t('review.seoTitle')}>
           {canApprove ? (
             <Button size="lg" block onClick={() => approve.mutate()} loading={approve.isPending}>

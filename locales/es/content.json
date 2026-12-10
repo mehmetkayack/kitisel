@@ -82,7 +82,9 @@
     "downloadZip": "ZIP (HTML, Markdown e imágenes)",
     "coverSite": "La portada usa la imagen de la página de tu sitio más cercana a este tema.",
     "coverUser": "Subiste esta portada.",
-    "regenerateLeft": "Reescribir (quedan {{left}}/{{limit}})"
+    "regenerateLeft": "Reescribir (quedan {{left}}/{{limit}})",
+    "coverPlanOnly": "En la prueba no se generan imágenes de portada. Con «Cambiar portada» puedes añadir tu propia imagen; en los planes de pago cada artículo recibe una portada automáticamente.",
+    "coverPlanLink": "Ver planes"
   },
   "reject": {
     "title": "¿Por qué rechazas este artículo?",

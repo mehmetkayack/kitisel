@@ -116,6 +116,8 @@ export interface ContentDetailDto extends TopicDto {
   siteConnected: boolean;
   /** Sitenin ayarı: onaylanan yazı CMS'te taslak mı açılır, yayında mı */
   cmsStatus: 'draft' | 'publish';
+  /** Kapak görseli otomatik üretiliyor mu (sadece paketlerde; denemede kullanıcı yükler) */
+  coverImages: boolean;
 }
 
 export interface ContentUsageDto {

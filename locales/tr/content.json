@@ -82,7 +82,9 @@
     "downloadZip": "ZIP (HTML, Markdown ve görseller)",
     "coverSite": "Kapak, sitenizde bu konuya en yakın sayfanın görselinden seçildi.",
     "coverUser": "Kapağı siz yüklediniz.",
-    "regenerateLeft": "Yeniden yaz ({{left}}/{{limit}} hak)"
+    "regenerateLeft": "Yeniden yaz ({{left}}/{{limit}} hak)",
+    "coverPlanOnly": "Deneme hesabında kapak görseli üretilmez. “Kapağı değiştir” ile kendi görselinizi ekleyebilirsiniz; paketlerde her yazıya kapak otomatik hazırlanır.",
+    "coverPlanLink": "Paketleri gör"
   },
   "reject": {
     "title": "Bu yazıyı neden reddediyorsunuz?",

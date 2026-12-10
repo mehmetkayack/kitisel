@@ -82,7 +82,9 @@
     "downloadZip": "ZIP (HTML, Markdown and images)",
     "coverSite": "The cover uses the image from the page on your site closest to this topic.",
     "coverUser": "You uploaded this cover.",
-    "regenerateLeft": "Rewrite ({{left}}/{{limit}} left)"
+    "regenerateLeft": "Rewrite ({{left}}/{{limit}} left)",
+    "coverPlanOnly": "Cover images are not generated on the trial. Use “Change cover” to add your own image; on paid plans every article gets a cover automatically.",
+    "coverPlanLink": "See plans"
   },
   "reject": {
     "title": "Why are you rejecting this article?",

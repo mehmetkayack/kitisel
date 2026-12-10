@@ -98,8 +98,9 @@ test('içerik: kurulumdan sonra yazılar otomatik yazılır, incelenir, onaylan�
   await expect(page.getByRole('heading', { name: 'SEO score' })).toBeVisible();
   await expect(page.getByText('Ready to rank')).toBeVisible();
   await expect(page.getByText('Verified: 1 · Corrected: 0 · Removed: 0')).toBeVisible();
-  // Görsel modeli yok (sahte) ve sahte vektörlerle hiçbir sayfa görseli benzerlik eşiğini geçmiyor: marka renkleri
-  await expect(page.getByText('The cover was created from your brand colors.')).toBeVisible();
+  // Deneme hesabı: kapak üretilmez, kullanıcı kendisi yükleyebilir ya da paket seçebilir
+  await expect(page.getByText('Cover images are not generated on the trial.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'See plans' })).toHaveAttribute('href', '/app/billing');
   await expect(page.locator('.article-body nav[data-toc]')).toBeVisible();
   await expectNoA11yViolations(page);
 

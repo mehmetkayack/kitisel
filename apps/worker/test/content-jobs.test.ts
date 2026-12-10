@@ -44,9 +44,11 @@ function deps(ai: AIProvider = createFakeAI(), extra: Partial<ContentDeps> = {})
   return { env, ai, http: createFixtureHttpClient(), logger, ...extra };
 }
 
-async function seed(opts: { cmsStatus?: 'draft' | 'publish'; topics?: number } = {}) {
+async function seed(opts: { cmsStatus?: 'draft' | 'publish'; topics?: number; trial?: boolean } = {}) {
   const user = await usersRepository.create({ email: `u${Math.random()}@x.com`, name: 'U', passwordHash: null, locale: 'tr' });
   const org = await organizationsRepository.create({ name: 'O', slug: `o-${Math.random()}`, defaultLocale: 'tr' });
+  // Kapak sadece paketi olan hesapta üretilir: varsayılan olarak ödemesiz Growth paketi
+  if (!opts.trial) await org.update({ plan: 'growth', planSource: 'complimentary', planStatus: 'active' });
   await membershipsRepository.create({ orgId: org.id, userId: user.id, role: 'owner' });
   const site = await sitesRepository.create(org.id, { url: 'https://klinik.example/', domain: 'klinik.example', name: 'Gülüş', timezone: 'Europe/Istanbul' });
   await sitesRepository.update(org.id, site.id, { contentLanguage: 'tr', country: 'TR', cmsStatus: opts.cmsStatus ?? 'publish', onboardingCompletedAt: new Date() });
@@ -113,6 +115,16 @@ describe('generateArticle', () => {
     expect(ai.calls.map((c) => c.operation)).toEqual(['article.research', 'article.draft', 'article.fact_check', 'article.cover']);
   });
 
+  it('deneme hesabında kapak üretilmez (görsel modeli çağrılmaz, site görseli/yedek kapak da yok)', async () => {
+    const { orgId, items } = await seed({ trial: true });
+    const ai = createFakeAI();
+    await generateArticle(deps(ai), { orgId, contentItemId: items[0]!.id }, final);
+    const item = await contentWorkflowRepository.findItem(orgId, items[0]!.id);
+    expect(item?.status).toBe('review');
+    expect(await articlesRepository.images(orgId, item!.article!.id)).toHaveLength(0);
+    expect(ai.calls.map((c) => c.operation)).not.toContain('article.cover');
+  });
+
   it('kalite eşiğini geçen yazı da onaya düşer (onaysız yayın yok); yeniden üretim onayı sıfırlar, sürümü artırır', async () => {
     const { orgId, items } = await seed();
     await generateArticle(deps(), { orgId, contentItemId: items[0]!.id }, final);
@@ -130,7 +142,7 @@ describe('generateArticle', () => {
   });
 
   it('aylık hak dolunca yazmaz, sebebi kaydeder (deneme: 3 yazı)', async () => {
-    const { orgId, items } = await seed({ topics: 4 });
+    const { orgId, items } = await seed({ topics: 4, trial: true });
     for (const item of items.slice(0, 3)) await generateArticle(deps(), { orgId, contentItemId: item.id }, final);
     await generateArticle(deps(), { orgId, contentItemId: items[3]!.id }, final);
     expect(await contentWorkflowRepository.findItem(orgId, items[3]!.id)).toMatchObject({ status: 'planned', errorMessage: 'quota_exceeded' });

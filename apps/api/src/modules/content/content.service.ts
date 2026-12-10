@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import sharp from 'sharp';
 import type { OutputInfo } from 'sharp';
 import { strToU8, zipSync } from 'fflate';
-import { isLocale, orgArticleLimit, quotaPeriodStart, REGENERATIONS_PER_ARTICLE, SECTION_REWRITES_PER_ARTICLE } from '@upvine/config';
+import { isLocale, orgArticleLimit, orgCoverImages, quotaPeriodStart, REGENERATIONS_PER_ARTICLE, SECTION_REWRITES_PER_ARTICLE } from '@upvine/config';
 import type { Env } from '@upvine/config/env';
 import {
   articleRewritesRepository,
@@ -487,6 +487,7 @@ export function createContentService(deps: ContentDeps) {
         publication: pub,
         siteConnected: !!(await credentialsRepository.findForSite(ctx.orgId, item.siteId)),
         cmsStatus: site?.cmsStatus ?? 'draft',
+        coverImages: orgCoverImages(await organizationsRepository.findById(ctx.orgId)),
       };
     },
 

@@ -13,7 +13,7 @@ import {
   researchPrompt,
 } from '@upvine/ai';
 import type { ArticleContext, ArticleOutputV2, Source } from '@upvine/ai';
-import { CONTENT_LANGUAGES, orgArticleLimit, quotaPeriodStart } from '@upvine/config';
+import { CONTENT_LANGUAGES, orgArticleLimit, orgCoverImages, quotaPeriodStart } from '@upvine/config';
 import type { Env } from '@upvine/config/env';
 import {
   articlesRepository,
@@ -344,12 +344,15 @@ export async function generateArticle(deps: ContentDeps, data: ContentJobData, r
       }
     }
 
-    // 5. Kapak: görsel modeli; yoksa sitenin konuya en yakın sayfasının görseli; o da yoksa yedek kapak
+    // 5. Kapak: görsel modeli; yoksa sitenin konuya en yakın sayfasının görseli; o da yoksa yedek kapak.
+    // Sadece paketi olan hesaplarda; deneme hesabında kapak üretilmez (kullanıcı yükleyebilir).
     await step('images');
     // Kullanıcının yüklediği kapak yeniden üretimde korunur (görsel modeli boşuna çağrılmaz).
     const previous = await articlesRepository.findForItem(orgId, item.id);
     const userCover = previous ? (await articlesRepository.images(orgId, previous.id)).some((i) => i.kind === 'cover' && i.source === 'user') : false;
-    const cover = userCover ? null : await createCover(deps.ai, {
+    const coverAllowed = orgCoverImages(await organizationsRepository.findById(orgId));
+    if (!coverAllowed && !userCover) log.info('cover skipped: no plan (trial)');
+    const cover = userCover || !coverAllowed ? null : await createCover(deps.ai, {
       prompt: out.coverImagePrompt,
       seed: `${site.id}:${item.id}`,
       onAiError: (err) => log.info({ err }, 'cover image model unavailable, trying site images'),
@@ -401,7 +404,7 @@ export async function generateArticle(deps: ContentDeps, data: ContentJobData, r
       approvedAt: null,
     });
     await deps.onReviewReady?.({ orgId, siteId: site.id, contentItemId: item.id, title: out.title }).catch((err: unknown) => log.warn({ err }, 'review email failed'));
-    log.info({ score: seo.score, words: countWords(finalHtml), verification: { ...verification, items: undefined }, cover: cover?.source ?? 'user' }, 'article generated');
+    log.info({ score: seo.score, words: countWords(finalHtml), verification: { ...verification, items: undefined }, cover: cover?.source ?? (userCover ? 'user' : 'none') }, 'article generated');
     await productEventsRepository.record('content_generated', { orgId, props: { seoScore: seo.score } });
   } catch (err) {
     if (err instanceof AIError && err.retryable && !run.finalAttempt) {

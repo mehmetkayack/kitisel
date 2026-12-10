@@ -70,8 +70,17 @@ export const PLANS: Record<PlanCode, PlanDefinition> = {
 
 export const TRIAL = { days: 7, articles: 3, reminderDaysBefore: 3 } as const;
 export const REFUND_WINDOW_DAYS = 14;
-/** Ödenmiş dönemin bitişinden kaç gün önce "yenileyin" e-postası gider (otomatik çekim yok: dönemlik ödeme) */
+/**
+ * Ödenmiş dönemin bitişinden kaç gün önce e-posta gider: otomatik yenilemede "kartınızdan çekilecek",
+ * dönemlik ödemede (havale, saklanmayan kart) "yenileyin".
+ */
 export const RENEWAL_REMINDER_DAYS = 3;
+/**
+ * Otomatik yenileme: ilk deneme dönem sonunda, başarısızsa dönem sonundan 1, 3, 5 ve 7 gün sonra yeniden.
+ * Bu sürede (ek süre) paket açık kalır; son denemeden sonra yarım gün daha (bildirim gecikmesi) ve paket biter.
+ */
+export const RENEWAL_RETRY_DAYS = [1, 3, 5, 7] as const;
+export const RENEWAL_GRACE_HOURS = 7 * 24 + 12;
 
 /** KDV oranı: sadece fatura ülkesi Türkiye ise (yurt dışı müşteriye hizmet ihracatı, KDV yok). */
 export function vatRateFor(country: string, trRate: number): number {
@@ -148,6 +157,8 @@ export interface OrgEntitlement {
   entitlementExpiresAt?: Date | null;
   /** Ödenmiş dönemin sonu (planSource = paid) */
   currentPeriodEnd?: Date | null;
+  /** Otomatik çekim başarısız: ek süre sonu (bu tarihe kadar paket açık) */
+  graceUntil?: Date | null;
 }
 
 /**
@@ -156,7 +167,10 @@ export interface OrgEntitlement {
  */
 export function entitlementActive(org: OrgEntitlement | null, now: Date = new Date()): boolean {
   if (!org) return false;
-  if (org.planSource === 'paid') return !!org.currentPeriodEnd && org.currentPeriodEnd.getTime() > now.getTime();
+  if (org.planSource === 'paid') {
+    if (org.currentPeriodEnd && org.currentPeriodEnd.getTime() > now.getTime()) return true;
+    return !!org.graceUntil && org.graceUntil.getTime() > now.getTime();
+  }
   if (org.planSource !== 'complimentary') return true;
   return !org.entitlementExpiresAt || org.entitlementExpiresAt.getTime() > now.getTime();
 }
@@ -180,6 +194,14 @@ export function orgArticleLimit(org: OrgEntitlement | null, envOverride?: number
 /** Özellikler (AI görünürlük, takip edilen kelime...). */
 export function orgFeatures(org: OrgEntitlement | null, now: Date = new Date()): PlanDefinition {
   return planFeatures(effectivePlan(org, now));
+}
+
+/**
+ * Kapak görseli üretimi (görsel modeli, site görseli, yedek kapak) sadece paketi olanlarda: ödemeli ya da admin'in
+ * verdiği ödemesiz paket. Deneme hesabında kapak üretilmez (kullanıcı kendi kapağını yükleyebilir).
+ */
+export function orgCoverImages(org: OrgEntitlement | null, now: Date = new Date()): boolean {
+  return effectivePlan(org, now) !== null;
 }
 
 /** Site sınırı: deneme 1 site, paketlerde pakete göre. */

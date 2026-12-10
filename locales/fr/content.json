@@ -82,7 +82,9 @@
     "downloadZip": "ZIP (HTML, Markdown et images)",
     "coverSite": "La couverture reprend l’image de la page de votre site la plus proche de ce sujet.",
     "coverUser": "Vous avez importé cette couverture.",
-    "regenerateLeft": "Réécrire ({{left}}/{{limit}} restantes)"
+    "regenerateLeft": "Réécrire ({{left}}/{{limit}} restantes)",
+    "coverPlanOnly": "Aucune image de couverture n’est générée pendant l’essai. Avec « Changer la couverture », vous pouvez ajouter votre propre image ; dans les forfaits payants, chaque article reçoit automatiquement une couverture.",
+    "coverPlanLink": "Voir les forfaits"
   },
   "reject": {
     "title": "Pourquoi refusez-vous cet article ?",
