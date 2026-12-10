@@ -18,6 +18,7 @@ export default [
     route('blog', 'routes/public/blog.tsx'),
     route('blog/:slug', 'routes/public/blog-post.tsx'),
     route('legal/:slug', 'routes/public/legal.tsx'),
+    route('developers', 'routes/public/developers.tsx'),
     layout('routes/public/auth-layout.tsx', [
       route('login', 'routes/public/login.tsx'),
       route('signup', 'routes/public/signup.tsx'),

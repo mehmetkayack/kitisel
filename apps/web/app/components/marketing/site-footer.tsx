@@ -28,6 +28,7 @@ export function SiteFooter({
     { to: 'pricing', label: t('footer.pricing') },
     { to: 'free-analysis', label: t('footer.freeAnalysis') },
     { to: 'blog', label: t('footer.blog') },
+    { to: 'developers', label: t('footer.developers') },
     { to: 'about', label: t('footer.about') },
     { to: 'contact', label: t('footer.contact') },
   ];
