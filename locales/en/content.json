@@ -186,7 +186,11 @@
       "secretTitle": "Save your signing secret now",
       "secretBody": "Use it to check that requests come from Kitisel (header X-Upvine-Signature). We will not show it again.",
       "copy": "Copy",
-      "copied": "Copied."
+      "copied": "Copied.",
+      "pendingBadge": "Waiting for test",
+      "pendingBody": "Your site rejected our test request with a signature error. That is expected because the secret is not on your server yet: add the secret to your server, then click “Test connection”. We will not send articles until the test succeeds.",
+      "savedUnverified": "Webhook saved. Add the signing secret to your server and test the connection.",
+      "pendingHint": "The signature has not been verified yet. If you have added the secret to your server, click “Test connection”; if you lost the secret, remove the connection and set it up again."
     },
     "errors": {
       "auth_failed": "Your site did not accept the login details. Check them and try again.",

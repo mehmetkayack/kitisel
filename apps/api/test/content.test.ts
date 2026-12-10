@@ -95,6 +95,18 @@ describe('site bağlantısı', () => {
     expect((await api().get(`/api/v1/sites/${site.id}`).set(auth(token))).body).toMatchObject({ cmsType: 'webhook', connectionStatus: 'connected' });
   });
 
+  it('webhook: alıcı anahtarı henüz bilmediği için ping 401 dönerse bağlantı doğrulanmamış kaydedilir ve anahtar gösterilir', async () => {
+    const { token, orgId, site } = await setup();
+    const res = await api().put(`/api/v1/sites/${site.id}/connection/webhook`).set(auth(token)).send({ url: 'https://hooks.example/unsigned' }).expect(200);
+    expect(res.body).toMatchObject({ kind: 'webhook', display: { url: 'https://hooks.example/unsigned' }, lastVerifiedAt: null });
+    expect(res.body.secret).toHaveLength(43);
+    expect((await credentialsRepository.findForSite(orgId, site.id))?.lastVerifiedAt).toBeNull();
+    expect((await api().get(`/api/v1/sites/${site.id}`).set(auth(token))).body).toMatchObject({ cmsType: 'webhook', connectionStatus: 'error' });
+    // Anahtar sunucuya eklenmeden test hâlâ başarısız
+    const test = await api().post(`/api/v1/sites/${site.id}/connection/test`).set(auth(token)).expect(422);
+    expect(test.body.error.details.reason).toBe('auth_failed');
+  });
+
   it('WordPress: uygulama şifresiyle bağlanır; yanlış şifre ve kapalı adres anlaşılır hata verir', async () => {
     const { token, site } = await setup();
     const ok = await api().put(`/api/v1/sites/${site.id}/connection/wordpress`).set(auth(token)).send(FAKE_WORDPRESS).expect(200);

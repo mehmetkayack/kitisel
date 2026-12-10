@@ -260,6 +260,19 @@ describe('publishArticle', () => {
     });
   });
 
+  it('imzası doğrulanmamış webhook: yazı gönderilmez, planlı bekler; doğrulanınca gönderilir', async () => {
+    const { orgId, siteId, items } = await scheduledArticle();
+    const creds: StoredCredentials = { kind: 'webhook', url: 'https://hooks.example/upvine', secret: 'gizli' };
+    await credentialsRepository.save(orgId, siteId, { kind: 'webhook', ...encryptJson(creds, KEY, 1), display: {}, verified: false });
+    await publishArticle(deps(), { orgId, contentItemId: items[0]!.id }, final);
+    expect(fakeOutbox.filter((r) => r.url.startsWith('https://hooks.example'))).toHaveLength(0);
+    expect((await contentWorkflowRepository.findItem(orgId, items[0]!.id))?.status).toBe('scheduled');
+
+    await credentialsRepository.markVerified(orgId, siteId);
+    await publishArticle(deps(), { orgId, contentItemId: items[0]!.id }, final);
+    expect((await contentWorkflowRepository.findItem(orgId, items[0]!.id))?.status).toBe('published');
+  });
+
   it('WordPress: önce medya, sonra öne çıkan görselli yazı', async () => {
     const { orgId, items } = await scheduledArticle({ kind: 'wordpress', ...FAKE_WORDPRESS });
     await publishArticle(deps(), { orgId, contentItemId: items[0]!.id }, final);

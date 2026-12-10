@@ -7,7 +7,9 @@ WordPress, Ghost, Shopify, Webflow veya Wix kullanmayan (kendi yazılımınızla
 1. Sitenizde **HTTPS** bir adres açın (örnek: `https://ornek.com/api/kitisel-webhook`). Adres `POST` isteği kabul etmeli ve oturum açma istememeli.
 2. Kitisel panelinde **Ayarlar → Site bağlantısı → Webhook (özel site)** seçin, adresi girip **Webhook'u bağla**'ya basın.
 3. Ekranda bir kez gösterilen **imza anahtarını** kopyalayıp sunucunuzda gizli bir ortam değişkenine kaydedin (örnek: `KITISEL_WEBHOOK_SECRET`). Bu anahtar bir daha gösterilmez; kaybederseniz bağlantıyı kaldırıp yeniden kurun.
-4. Bağlanırken ve **Bağlantıyı test et**'e her basıldığında adresinize bir `ping` isteği gelir. Adresiniz **2xx** dönerse bağlantı kurulmuş olur.
+4. **Bağlantıyı test et**'e basın: adresinize imzalı bir `ping` gelir, **2xx** dönerseniz bağlantı doğrulanır (**Bağlı**).
+
+Bağlanırken de bir `ping` gönderilir; anahtar o an sunucunuzda olmadığı için **401** dönmeniz beklenir. Bağlantı yine kaydedilir (anahtar gösterilir, durum **Test bekliyor**). Test başarılı olana kadar yazı gönderilmez; planlanan yazılar bekler.
 
 ## 2. İstek
 

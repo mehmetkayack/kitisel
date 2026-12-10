@@ -186,7 +186,11 @@
       "secretTitle": "Speichern Sie jetzt Ihren Signaturschlüssel",
       "secretBody": "Damit prüfen Sie, dass Anfragen von Kitisel kommen (Header X-Upvine-Signature). Wir zeigen ihn nicht noch einmal.",
       "copy": "Kopieren",
-      "copied": "Kopiert."
+      "copied": "Kopiert.",
+      "pendingBadge": "Test ausstehend",
+      "pendingBody": "Ihre Website hat unsere Testanfrage mit einem Signaturfehler abgelehnt. Das ist zu erwarten, weil der Schlüssel noch nicht auf Ihrem Server ist: Hinterlegen Sie den Schlüssel auf Ihrem Server und klicken Sie dann auf „Verbindung testen“. Bis der Test erfolgreich ist, senden wir keine Artikel.",
+      "savedUnverified": "Webhook gespeichert. Hinterlegen Sie den Signaturschlüssel auf Ihrem Server und testen Sie die Verbindung.",
+      "pendingHint": "Die Signatur wurde noch nicht bestätigt. Wenn Sie den Schlüssel auf Ihrem Server hinterlegt haben, klicken Sie auf „Verbindung testen“; falls Sie den Schlüssel verloren haben, entfernen Sie die Verbindung und richten Sie sie neu ein."
     },
     "errors": {
       "auth_failed": "Ihre Website hat die Zugangsdaten nicht akzeptiert. Prüfen Sie sie und versuchen Sie es erneut.",

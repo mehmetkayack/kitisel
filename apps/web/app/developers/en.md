@@ -72,8 +72,11 @@ Custom-built sites receive articles via webhook: when an article is due, we send
 
 1. Create an **HTTPS** endpoint on your site (for example `https://example.com/api/kitisel-webhook`). It must accept `POST` requests without requiring a login.
 2. In Kitisel, choose **Webhook (custom website)**, enter the address and click **Connect webhook**.
-3. Store the **signing secret**, shown only once, in a secret environment variable on your server (for example `KITISEL_WEBHOOK_SECRET`). It is never shown again; if you lose it, remove the connection and set it up again.
-4. When connecting, and every time you click **Test connection**, your endpoint receives a `ping` request. The connection is set up once your endpoint returns **2xx**.
+3. Copy the **signing secret**, which is shown only once. It is never shown again; if you lose it, remove the connection and set it up again.
+4. Store the secret in a secret environment variable on your server (for example `KITISEL_WEBHOOK_SECRET`) and restart your application.
+5. In Kitisel, click **Test connection**. Your endpoint receives a signed `ping` request; once it returns **2xx**, the connection is verified and its status becomes **Connected**.
+
+A `ping` is also sent when you connect. Since the secret is not on your server at that moment, your signature check will return **401**: this is expected. The connection is still saved, the secret is shown and the status becomes **Waiting for test**. No articles are sent to your endpoint until the test succeeds; scheduled articles wait and are sent after verification.
 
 ### Request
 
@@ -196,7 +199,7 @@ http_response_code(204);
 
 - **2xx**: success; the article shows as "Published" in the dashboard.
 - Optionally return `{"id": "…", "url": "https://…"}`: the `url` is shown in the dashboard as the article's link.
-- **401**, **403**, **404** and other **4xx** responses are not retried; the dashboard shows an error.
+- **401**, **403**, **404** and other **4xx** responses are not retried; the dashboard shows an error. (The only exception is a 401/403 to the first `ping` sent while connecting; see the setup steps above.)
 - **5xx**, a timeout (30 seconds) or a connection error count as temporary; the request is retried **5 times** at increasing intervals.
 
 ### Things to keep in mind

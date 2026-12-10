@@ -72,8 +72,11 @@ Kendi yazılımınızla yapılmış siteler yazıları webhook ile alır: yayın
 
 1. Sitenizde **HTTPS** bir adres açın (örnek: `https://ornek.com/api/kitisel-webhook`). Adres `POST` isteği kabul etmeli ve oturum açma istememeli.
 2. Kitisel'de **Webhook (özel site)**'yi seçin, adresi girip **Webhook'u bağla**'ya basın.
-3. Ekranda bir kez gösterilen **imza anahtarını** sunucunuzda gizli bir ortam değişkenine kaydedin (örnek: `KITISEL_WEBHOOK_SECRET`). Anahtar bir daha gösterilmez; kaybederseniz bağlantıyı kaldırıp yeniden kurun.
-4. Bağlanırken ve **Bağlantıyı test et**'e her basıldığında adresinize bir `ping` isteği gelir. Adresiniz **2xx** dönerse bağlantı kurulur.
+3. Ekranda bir kez gösterilen **imza anahtarını** kopyalayın. Anahtar bir daha gösterilmez; kaybederseniz bağlantıyı kaldırıp yeniden kurun.
+4. Anahtarı sunucunuzda gizli bir ortam değişkenine kaydedin (örnek: `KITISEL_WEBHOOK_SECRET`) ve uygulamanızı yeniden başlatın.
+5. Kitisel'de **Bağlantıyı test et**'e basın. Adresinize imzalı bir `ping` isteği gelir; **2xx** dönerseniz bağlantı doğrulanır ve durum **Bağlı** olur.
+
+Bağlanırken de adresinize bir `ping` gönderilir. Anahtar o anda henüz sunucunuzda olmadığı için imza doğrulamanız **401** dönecektir: bu beklenen bir durumdur. Bağlantı yine kaydedilir, anahtar gösterilir ve durum **Test bekliyor** olur. Test başarılı olana kadar adresinize yazı gönderilmez; planlanan yazılar bekler ve doğrulamadan sonra gönderilir.
 
 ### İstek
 
@@ -196,7 +199,7 @@ http_response_code(204);
 
 - **2xx**: başarılı; yazı panelde "Yayında" olur.
 - İsteğe bağlı olarak `{"id": "…", "url": "https://…"}` döndürün: `url` panelde yazının linki olarak gösterilir.
-- **401**, **403**, **404** ve diğer **4xx** yanıtları tekrar denenmez; panelde hata gösterilir.
+- **401**, **403**, **404** ve diğer **4xx** yanıtları tekrar denenmez; panelde hata gösterilir. (Tek istisna: bağlanırken gelen ilk `ping`'e verilen 401/403; yukarıdaki kurulum adımlarına bakın.)
 - **5xx**, zaman aşımı (30 saniye) veya bağlantı hatası geçici sayılır; istek artan aralıklarla **5 kez** tekrar denenir.
 
 ### Dikkat edilecekler

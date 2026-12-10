@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Copy, Languages, Link2, Unplug } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Copy, Languages, Link2, Unplug } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -135,7 +135,7 @@ function KitiselBlogForm({ site, onConnected }: { site: SiteDto; onConnected: (c
 }
 
 /** Webhook imza anahtarı: sadece bağlantı anında bir kez gösterilir. */
-function SecretBox({ secret }: { secret: string }) {
+function SecretBox({ secret, pending }: { secret: string; pending: boolean }) {
   const { t } = useTranslation('content');
   const copy = async () => {
     await navigator.clipboard.writeText(secret).catch(() => {});
@@ -144,6 +144,8 @@ function SecretBox({ secret }: { secret: string }) {
   return (
     <Alert tone="warning" title={t('connections.webhook.secretTitle')}>
       <p>{t('connections.webhook.secretBody')}</p>
+      {/* İlk ping imza hatasıyla döndü: anahtar sunucuya eklenince test edilmeli */}
+      {pending ? <p className="mt-2 font-medium">{t('connections.webhook.pendingBody')}</p> : null}
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <code className="rounded-control bg-surface px-2 py-1 text-sm break-all text-ink">{secret}</code>
         <Button variant="secondary" onClick={() => void copy()}>
@@ -175,7 +177,8 @@ export function ConnectionPanel({ site, onConnected }: { site: SiteDto; onConnec
     qc.setQueryData(connectionKey(site.id), { ...connection.data, connection: { ...c, secret: undefined } });
     void qc.invalidateQueries({ queryKey: sitesKey });
     void qc.invalidateQueries({ queryKey: ['content'] });
-    toast.success(t('connections.tested'));
+    if (c.lastVerifiedAt) toast.success(t('connections.tested'));
+    else toast.info(t('connections.webhook.savedUnverified'));
     onConnected?.();
   };
 
@@ -183,6 +186,7 @@ export function ConnectionPanel({ site, onConnected }: { site: SiteDto; onConnec
     mutationFn: () => api<ConnectionDto>(`/sites/${site.id}/connection/test`, { method: 'POST' }),
     onSuccess: (c) => {
       qc.setQueryData(connectionKey(site.id), { ...connection.data, connection: c });
+      void qc.invalidateQueries({ queryKey: sitesKey });
       toast.success(t('connections.tested'));
     },
     onError: (err) => toast.error(toError(err)),
@@ -210,12 +214,19 @@ export function ConnectionPanel({ site, onConnected }: { site: SiteDto; onConnec
     const details = Object.entries(current.display).filter(([, v]) => v);
     return (
       <div className="flex flex-col gap-4">
-        {secret ? <SecretBox secret={secret} /> : null}
+        {secret ? <SecretBox secret={secret} pending={!current.lastVerifiedAt} /> : null}
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="success">
-            <CheckCircle2 aria-hidden />
-            {t('connections.connected')}
-          </Badge>
+          {current.lastVerifiedAt ? (
+            <Badge tone="success">
+              <CheckCircle2 aria-hidden />
+              {t('connections.connected')}
+            </Badge>
+          ) : (
+            <Badge tone="warning">
+              <AlertTriangle aria-hidden />
+              {t('connections.webhook.pendingBadge')}
+            </Badge>
+          )}
           <span className="font-medium text-ink">{t(`connections.kinds.${current.kind}.label`)}</span>
         </div>
         <ul className="flex flex-col gap-1 text-sm">
@@ -225,6 +236,7 @@ export function ConnectionPanel({ site, onConnected }: { site: SiteDto; onConnec
             </li>
           ))}
           {current.lastVerifiedAt ? <li className="text-ink-muted">{t('connections.lastChecked', { date: fmt.dateTime(current.lastVerifiedAt) })}</li> : null}
+          {!current.lastVerifiedAt && !secret ? <li className="text-ink-muted">{t('connections.webhook.pendingHint')}</li> : null}
         </ul>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={() => test.mutate()} loading={test.isPending}>

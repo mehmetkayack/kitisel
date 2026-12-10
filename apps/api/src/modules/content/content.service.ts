@@ -219,17 +219,31 @@ export function createContentService(deps: ContentDeps) {
     return (await usersRepository.findById(ctx.userId))?.isSuperadmin === true;
   }
 
-  async function saveConnection(ctx: SiteContext, siteId: string, input: StoredCredentials, publisher: Publisher): Promise<ConnectionDto> {
+  /**
+   * `unverifiedDisplay`: test isteği imza/yetki hatasıyla (401/403) reddedilirse yine de kaydedilir (doğrulanmamış).
+   * Webhook'ta alıcı imza anahtarını ancak bağlantı kurulunca öğrenir; ilk ping'i doğrulayamaz.
+   */
+  async function saveConnection(
+    ctx: SiteContext,
+    siteId: string,
+    input: StoredCredentials,
+    publisher: Publisher,
+    unverifiedDisplay?: Record<string, string>,
+  ): Promise<ConnectionDto> {
     let display: Record<string, string>;
     let creds = input;
+    let verified = true;
     try {
       const info = await publisher.testConnection();
       display = info.display;
       // Testte bulunan değerler (Shopify blog, Wix yazar) kimlik bilgileriyle saklanır.
       if (info.update) creds = { ...creds, ...info.update } as StoredCredentials;
     } catch (err) {
-      if (err instanceof PublishError) throw new AppError('connection_failed', { reason: err.code });
-      throw err;
+      if (err instanceof PublishError && err.code === 'auth_failed' && unverifiedDisplay) {
+        display = unverifiedDisplay;
+        verified = false;
+      } else if (err instanceof PublishError) throw new AppError('connection_failed', { reason: err.code });
+      else throw err;
     }
     let enc;
     try {
@@ -238,8 +252,8 @@ export function createContentService(deps: ContentDeps) {
       if (err instanceof CredentialKeyError) throw new AppError('encryption_not_configured');
       throw err;
     }
-    const rec = await credentialsRepository.save(ctx.orgId, siteId, { kind: creds.kind, ...enc, display });
-    await sitesRepository.update(ctx.orgId, siteId, { cmsType: creds.kind, connectionStatus: 'connected' });
+    const rec = await credentialsRepository.save(ctx.orgId, siteId, { kind: creds.kind, ...enc, display, verified });
+    await sitesRepository.update(ctx.orgId, siteId, { cmsType: creds.kind, connectionStatus: verified ? 'connected' : 'error' });
     await auditLogsRepository.record({ action: 'connection.created', userId: ctx.userId, orgId: ctx.orgId, targetType: 'site', targetId: siteId, metadata: { kind: creds.kind }, ip: ctx.ip, userAgent: ctx.userAgent });
     // Mevcut yazılar okunur (iç linkler, tekrar koruması, "Yazılarım"). Yazılara dokunulmaz.
     if (canSyncPosts(creds.kind)) {
@@ -609,7 +623,9 @@ export function createContentService(deps: ContentDeps) {
       requireRole(ctx, MANAGE_ROLES);
       if (!(await sitesRepository.findById(ctx.orgId, siteId))) throw new AppError('not_found');
       const creds: StoredCredentials = { kind: 'webhook', url: input.url, secret: randomToken(32) };
-      const dto = await saveConnection(ctx, siteId, creds, new WebhookPublisher(creds, http));
+      // Alıcı anahtarı henüz bilmediği için ilk ping'e 401 dönebilir: bağlantı doğrulanmamış kaydedilir, anahtar gösterilir,
+      // kullanıcı anahtarı sunucusuna ekleyip "Bağlantıyı test et" der.
+      const dto = await saveConnection(ctx, siteId, creds, new WebhookPublisher(creds, http), { url: input.url });
       // İmza anahtarı sadece şimdi bir kez gösterilir.
       return { ...dto, secret: creds.secret };
     },

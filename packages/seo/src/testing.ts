@@ -147,7 +147,7 @@ const json = (url: string, status: number, body: unknown): FetchResult => {
 };
 
 /**
- * Sahte yayın hedefleri: `hooks.example` (webhook alıcısı, `/fail` 500 döner) ve `wp.example`
+ * Sahte yayın hedefleri: `hooks.example` (webhook alıcısı, `/fail` 500, `/unsigned` 401 döner) ve `wp.example`
  * (WordPress REST + Application Passwords, kullanıcı FAKE_WORDPRESS).
  */
 function fakeApi(url: string, req: HttpRequestOptions): FetchResult {
@@ -183,6 +183,8 @@ function fakeApi(url: string, req: HttpRequestOptions): FetchResult {
   }
   if (u.hostname === 'hooks.example') {
     if (u.pathname.includes('fail')) return json(url, 500, { error: 'down' });
+    // Alıcı imza anahtarını henüz bilmiyor: her isteği 401 ile reddeder
+    if (u.pathname.includes('unsigned')) return json(url, 401, { error: 'bad signature' });
     const parsed = JSON.parse(body || '{}') as { article?: { slug?: string } };
     return json(url, 200, parsed.article ? { id: 'post-1', url: `https://klinik.example/blog/${parsed.article.slug}` } : { ok: true });
   }

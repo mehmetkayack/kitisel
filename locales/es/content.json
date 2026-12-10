@@ -186,7 +186,11 @@
       "secretTitle": "Guarda ahora tu clave de firma",
       "secretBody": "Úsala para comprobar que las solicitudes vienen de Kitisel (cabecera X-Upvine-Signature). No volveremos a mostrarla.",
       "copy": "Copiar",
-      "copied": "Copiado."
+      "copied": "Copiado.",
+      "pendingBadge": "Pendiente de prueba",
+      "pendingBody": "Tu sitio rechazó nuestra solicitud de prueba con un error de firma. Es lo esperado porque la clave aún no está en tu servidor: añade la clave a tu servidor y luego pulsa «Probar conexión». No enviaremos artículos hasta que la prueba sea correcta.",
+      "savedUnverified": "Webhook guardado. Añade la clave de firma a tu servidor y prueba la conexión.",
+      "pendingHint": "La firma aún no se ha verificado. Si ya añadiste la clave a tu servidor, pulsa «Probar conexión»; si perdiste la clave, elimina la conexión y vuelve a configurarla."
     },
     "errors": {
       "auth_failed": "Tu sitio no aceptó los datos de acceso. Revísalos e inténtalo de nuevo.",

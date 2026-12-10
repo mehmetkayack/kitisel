@@ -186,7 +186,11 @@
       "secretTitle": "Enregistrez maintenant votre clé de signature",
       "secretBody": "Elle sert à vérifier que les requêtes viennent de Kitisel (en-tête X-Upvine-Signature). Nous ne l’afficherons plus.",
       "copy": "Copier",
-      "copied": "Copié."
+      "copied": "Copié.",
+      "pendingBadge": "Test en attente",
+      "pendingBody": "Votre site a refusé notre requête de test avec une erreur de signature. C’est normal, car la clé n’est pas encore sur votre serveur : ajoutez la clé à votre serveur, puis cliquez sur « Tester la connexion ». Nous n’enverrons aucun article tant que le test n’aura pas réussi.",
+      "savedUnverified": "Webhook enregistré. Ajoutez la clé de signature à votre serveur et testez la connexion.",
+      "pendingHint": "La signature n’a pas encore été vérifiée. Si vous avez ajouté la clé à votre serveur, cliquez sur « Tester la connexion » ; si vous avez perdu la clé, supprimez la connexion et configurez-la à nouveau."
     },
     "errors": {
       "auth_failed": "Votre site n’a pas accepté les identifiants. Vérifiez-les et réessayez.",

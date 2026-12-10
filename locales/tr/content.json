@@ -186,7 +186,11 @@
       "secretTitle": "İmza anahtarınızı şimdi kaydedin",
       "secretBody": "İsteklerin Kitisel'den geldiğini doğrulamak için kullanın (X-Upvine-Signature başlığı). Bir daha göstermeyeceğiz.",
       "copy": "Kopyala",
-      "copied": "Kopyalandı."
+      "copied": "Kopyalandı.",
+      "pendingBadge": "Test bekliyor",
+      "pendingBody": "Siteniz test isteğimizi imza hatasıyla reddetti. Anahtar henüz sunucunuzda olmadığı için bu beklenen bir durum: anahtarı sunucunuza ekleyin, sonra “Bağlantıyı test et”e basın. Test başarılı olana kadar yazı göndermeyiz.",
+      "savedUnverified": "Webhook kaydedildi. İmza anahtarını sunucunuza ekleyip bağlantıyı test edin.",
+      "pendingHint": "İmza henüz doğrulanmadı. Anahtarı sunucunuza eklediyseniz “Bağlantıyı test et”e basın; anahtarı kaybettiyseniz bağlantıyı kaldırıp yeniden kurun."
     },
     "errors": {
       "auth_failed": "Siteniz giriş bilgilerini kabul etmedi. Bilgileri kontrol edip tekrar deneyin.",

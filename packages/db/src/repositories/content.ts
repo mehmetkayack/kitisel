@@ -217,11 +217,12 @@ export const credentialsRepository = {
   async save(
     orgId: string,
     siteId: string,
-    data: { kind: CredentialKind; ciphertext: Buffer; iv: Buffer; authTag: Buffer; keyVersion: number; display: Record<string, string> },
+    data: { kind: CredentialKind; ciphertext: Buffer; iv: Buffer; authTag: Buffer; keyVersion: number; display: Record<string, string>; verified?: boolean },
     t?: Transaction,
   ): Promise<SiteCredential> {
+    const { verified = true, ...rest } = data;
     await SiteCredential.destroy({ where: { organizationId: orgId, siteId }, transaction: t });
-    return SiteCredential.create({ organizationId: orgId, siteId, ...data, lastVerifiedAt: new Date() }, { transaction: t });
+    return SiteCredential.create({ organizationId: orgId, siteId, ...rest, lastVerifiedAt: verified ? new Date() : null }, { transaction: t });
   },
 
   async markVerified(orgId: string, siteId: string, t?: Transaction): Promise<void> {

@@ -426,6 +426,11 @@ export async function publishArticle(deps: ContentDeps, data: ContentJobData, ru
   }
   const stored = await credentialsRepository.findForSite(orgId, item.siteId);
   if (!stored) return; // bağlantı yok: yazı "yayına hazır" kalır, kullanıcı indirip yayınlayabilir
+  // İmzası henüz doğrulanmamış webhook (alıcı anahtarı eklemedi): yazı bekler, "Bağlantıyı test et" başarılı olunca gönderilir
+  if (stored.kind === 'webhook' && !stored.lastVerifiedAt) {
+    log.info('publish waiting: webhook not verified');
+    return;
+  }
 
   const article = item.article;
   const images = await articlesRepository.images(orgId, article.id);
