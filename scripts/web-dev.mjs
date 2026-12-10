@@ -4,25 +4,14 @@
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { HEARTBEAT_MS, LOCK, lockHolder, touchLock } from './dev-lock.mjs';
 
-const LOCK = '.dev-running';
 // Paket `exports` alanı bin dosyasını dışa açmıyor; hoisted node_modules'tan doğrudan yol.
 const REACT_ROUTER_BIN = fileURLToPath(new URL('../node_modules/@react-router/dev/bin.cjs', import.meta.url));
 
-function runningPid() {
-  if (!existsSync(LOCK)) return null;
-  const pid = Number(readFileSync(LOCK, 'utf8'));
-  try {
-    process.kill(pid, 0);
-    return pid;
-  } catch {
-    return null; // kalıntı kilit
-  }
-}
-
 // Başka bir dev sunucusu çalışıyorsa onun kilidine ve tip klasörüne dokunmadan çık
 // (aksi halde bu süreç çıkarken çalışan sunucunun kilidini silip typecheck'i bozuyordu).
-const other = runningPid();
+const other = lockHolder();
 if (other !== null && other !== process.pid) {
   console.error(`! Web dev sunucusu zaten çalışıyor (PID ${other}). Önce onu kapatın.`);
   process.exit(1);
@@ -35,6 +24,8 @@ try {
 }
 
 writeFileSync(LOCK, String(process.pid));
+// Nabız: kilit tazelenmezse (süreç zorla öldürüldüyse) kalıntı sayılır
+setInterval(touchLock, HEARTBEAT_MS).unref();
 const release = () => {
   // Sadece kendi kilidimizi sil.
   if (existsSync(LOCK) && Number(readFileSync(LOCK, 'utf8')) === process.pid) rmSync(LOCK, { force: true });
