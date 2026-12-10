@@ -59,6 +59,8 @@ export const checkoutSchema = z
     method: z.enum(BILLING_METHODS),
     /** Havalede hangi hesaba (USD hesabına USD, TL hesabına TCMB kuruyla TL). Kartta tahsilat para birimi ortamdan. */
     transferCurrency: z.enum(TRANSFER_CURRENCIES).nullish(),
+    /** Kartla ödemede kart saklansın ve her dönem sonunda otomatik çekilsin (kartla abonelik açıksa) */
+    autoRenew: z.boolean().default(false),
     ...billingProfileShape,
     /** Mesafeli Satış Sözleşmesi + Ön Bilgilendirme Formu onayı */
     acceptTerms: z.boolean().refine((v) => v, 'validation.acceptTerms'),
@@ -77,6 +79,8 @@ export interface BillingOrderDto {
   plan: PlanCode;
   interval: BillingInterval;
   method: BillingMethodValue;
+  /** `renewal`: kayıtlı karttan otomatik yenileme */
+  kind: 'checkout' | 'renewal';
   status: OrderStatusValue;
   netCents: number;
   vatRate: number;
@@ -133,12 +137,49 @@ export interface BillingOverview {
   profile: BillingProfileDto;
   pendingTransfer: BillingOrderDto | null;
   orders: BillingOrderDto[];
+  subscription: SubscriptionDto;
+}
+
+export interface SavedCardDto {
+  last4: string;
+  /** VISA, MASTERCARD, AMEX, TROY, OTHER */
+  schema: string | null;
+  bank: string | null;
+  expiryMonth: string | null;
+  expiryYear: string | null;
+}
+
+/** Kartla abonelik (otomatik yenileme) durumu */
+export interface SubscriptionDto {
+  /** Kartla abonelik bu kurulumda açık mı (PayTR onayı + `PAYTR_RECURRING`) */
+  available: boolean;
+  autoRenew: boolean;
+  card: SavedCardDto | null;
+  /** Sonraki otomatik çekim (dönem sonu ya da başarısızlıktan sonra yeniden deneme) */
+  nextChargeAt: string | null;
+  /** Sonraki çekimin tutarı (USD sent, KDV dahil); kartta TL ise o günkü kurla çevrilir */
+  nextChargeCents: number | null;
+  /** Otomatik çekim başarısız: paket bu tarihe kadar açık, yeniden deneniyor */
+  graceUntil: string | null;
+  /** Son başarısız çekimin bankadan gelen açıklaması */
+  lastFailure: string | null;
+}
+
+export const autoRenewSchema = z.object({ enabled: z.boolean() });
+export type AutoRenewInput = z.infer<typeof autoRenewSchema>;
+
+/** Direkt API kart formu: tarayıcı bu alanları + kart bilgilerini doğrudan PayTR'ye gönderir */
+export interface DirectCardFormDto {
+  action: string;
+  fields: Record<string, string>;
 }
 
 export interface CheckoutResponse {
   order: BillingOrderDto;
   /** Kart: PayTR ödeme formu (iframe) */
   iframeUrl: string | null;
+  /** Kartla abonelik: kart formu bizim sayfamızda, gönderim doğrudan PayTR'ye */
+  directForm: DirectCardFormDto | null;
 }
 
 // --- Admin ---------------------------------------------------------------------------------------

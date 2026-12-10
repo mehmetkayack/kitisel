@@ -67,6 +67,24 @@
     "button": "Renew my plan",
     "ignore": "You receive this email because your Kitisel plan is about to expire."
   },
+  "autoRenewNotice": {
+    "subject": "Your Kitisel {{plan}} subscription renews on {{date}}",
+    "preview": "{{amount}} will be charged to your saved card.",
+    "heading": "Your subscription will renew",
+    "body": "Your {{plan}} subscription renews automatically on {{date}} and {{amount}} will be charged to your saved card. You don't need to do anything.",
+    "expires": "For card payments in TRY, the amount is converted at the CBRT selling rate on the day of the charge. You can turn off automatic renewal on the billing page; your plan stays active until the end of the paid period.",
+    "button": "Manage subscription",
+    "ignore": "You are receiving this email because your Kitisel subscription renews automatically."
+  },
+  "paymentFailed": {
+    "subject": "We couldn't take your payment: Kitisel {{plan}}",
+    "preview": "Your plan stays active until {{until}}; we will try again.",
+    "heading": "We couldn't take your payment",
+    "body": "The renewal payment for your {{plan}} subscription could not be taken from your saved card. We will try again over the next few days; your plan stays active until {{until}}.",
+    "expires": "To change your card, pay with a new card on the billing page: the new card is saved and your plan renews right away. If payment fails, none of your data is deleted; your limits return to the trial level.",
+    "button": "Open billing",
+    "ignore": "You are receiving this email because the payment for your Kitisel subscription failed."
+  },
   "bankTransferOrder": {
     "subject": "New bank transfer order: {{reference}}",
     "preview": "{{org}} created a bank transfer order for {{amount}}.",

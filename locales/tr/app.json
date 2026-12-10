@@ -122,7 +122,8 @@
       "paid": "Ödenmiş döneminiz {{date}} tarihinde bitiyor. Bitmeden 3 gün önce yenileme hatırlatması gönderiyoruz.",
       "complimentary": "Bu paket size Kitisel ekibi tarafından tanımlandı.",
       "complimentaryUntil": "Bu paket size Kitisel ekibi tarafından {{date}} tarihine kadar tanımlandı.",
-      "trial": "Ayda 3 yazı ve 1 site ile çalışıyorsunuz. Bir paket seçerek kotanızı artırın."
+      "trial": "Ayda 3 yazı ve 1 site ile çalışıyorsunuz. Bir paket seçerek kotanızı artırın.",
+      "paidAuto": "Ödenmiş döneminiz {{date}} tarihinde bitiyor; otomatik yenileme açık, kayıtlı kartınızdan çekilecek."
     },
     "return": {
       "failedTitle": "Ödeme tamamlanamadı",
@@ -206,7 +207,10 @@
       "submitTransfer": "Havale bilgilerini göster",
       "secure": "Ödeme, TCMB lisanslı PayTR altyapısıyla 3D Secure ile alınır.",
       "cardTryNote": "Kartınızdan TL olarak çekilir: tutar, ödeme anındaki TCMB döviz satış kuruyla TL’ye çevrilir ve ödeme formunda gösterilir.",
-      "submitCardTry": "Ödemeye geç"
+      "submitCardTry": "Ödemeye geç",
+      "autoRenew": "Kartım kaydedilsin ve abonelik otomatik yenilensin",
+      "autoRenewHint": "Kartınız PayTR'de saklanır; Kitisel kart numaranızı görmez. Dönem bitince kayıtlı karttan çekilir, 3 gün önce e-postayla haber veririz. İstediğiniz an kapatabilirsiniz.",
+      "autoRenewNote": "Abonelik: her dönemin sonunda kayıtlı kartınızdan otomatik yenilenir. Ödeme sayfasından tek tıkla kapatabilirsiniz."
     },
     "history": {
       "title": "Ödeme geçmişi",
@@ -225,6 +229,52 @@
     "test": {
       "title": "Test modu",
       "body": "Banka bilgileri henüz girilmediği için örnek bir test hesabı gösteriliyor. Bu hesaba gerçek ödeme göndermeyin; siparişi admin panelinden onaylayarak akışı deneyebilirsiniz. Gerçek hesap için .env dosyasına BANK_ACCOUNT_HOLDER ve IBAN bilgilerini girin."
+    },
+    "direct": {
+      "title": "Kart bilgileri",
+      "body": "Kartınızdan {{amount}} çekilecek. Bilgiler doğrudan PayTR'ye gönderilir, ardından bankanızın 3D Secure ekranı açılır.",
+      "owner": "Kart üzerindeki ad",
+      "number": "Kart numarası",
+      "month": "Son kullanma ayı",
+      "monthHint": "AA",
+      "year": "Son kullanma yılı",
+      "yearHint": "YY",
+      "cvv": "Güvenlik kodu (CVV)",
+      "storeNote": "Kartınız ödeme kuruluşu PayTR tarafından saklanır ve sonraki dönemlerde otomatik ödeme için kullanılır. Kitisel kart numaranızı ve güvenlik kodunu görmez, saklamaz.",
+      "submit": "{{amount}} öde",
+      "secure": "Ödeme, TCMB lisanslı PayTR altyapısıyla 3D Secure ile alınır.",
+      "testCards": "Test modu: gerçek çekim yapılmaz. Test kartı: 4355 0843 5508 4358, son kullanma 12/30, CVV 000.",
+      "errors": {
+        "owner": "Kart üzerindeki adı yazın.",
+        "number": "Kart numarasını kontrol edin.",
+        "month": "Ayı 01-12 arasında yazın.",
+        "year": "Yılı iki haneyle yazın (ör. 29).",
+        "cvv": "Kartın arkasındaki 3 ya da 4 haneli kodu yazın."
+      }
+    },
+    "subscription": {
+      "title": "Otomatik yenileme",
+      "on": "Açık",
+      "off": "Kapalı",
+      "next": "Sonraki ödeme {{date}} tarihinde kayıtlı kartınızdan çekilecek: {{amount}}.",
+      "offBody": "Otomatik yenileme kapalı. Paketiniz ödenmiş dönemin sonuna kadar açık; sonra yeniden ödeme yapmanız gerekir.",
+      "failedTitle": "Son ödeme alınamadı",
+      "failedBody": "Önümüzdeki günlerde yeniden deneyeceğiz. Paketiniz {{date}} tarihine kadar açık; bu tarihe kadar ödeme alınamazsa haklarınız deneme düzeyine döner.",
+      "reason": "Bankanın açıklaması: {{reason}}",
+      "card": "Kart",
+      "expires": "Son kullanma {{date}}",
+      "tryNote": "Kartınızdan TL olarak çekilir: tutar, çekim günündeki TCMB döviz satış kuruyla çevrilir.",
+      "changeCard": "Kartınızı değiştirmek için aşağıdan yeni kartla ödeme yapın: yeni kart kaydedilir, eskisi silinir.",
+      "turnOn": "Otomatik yenilemeyi aç",
+      "turnOff": "Otomatik yenilemeyi kapat",
+      "turnedOn": "Otomatik yenileme açıldı.",
+      "turnedOff": "Otomatik yenileme kapatıldı. Paketiniz dönem sonuna kadar açık.",
+      "remove": "Kartı kaldır",
+      "removeTitle": "Kayıtlı kart kaldırılsın mı?",
+      "removeBody": "Kart PayTR'den de silinir ve otomatik yenileme kapanır. Paketiniz ödenmiş dönemin sonuna kadar açık kalır.",
+      "keep": "Vazgeç",
+      "removeConfirm": "Kartı kaldır",
+      "cardRemoved": "Kart kaldırıldı."
     }
   }
 }

@@ -202,6 +202,7 @@ export function Pricing({
                           ? t('pricing.f.allLanguages')
                           : t('pricing.f.languages', { value: p.contentLanguages }),
                         t('pricing.f.team', { value: p.teamMembers }),
+                        t('pricing.f.covers'),
                         ...(p.aiVisibility ? [t('pricing.f.aiVisibility')] : []),
                       ].map((line) => (
                         <li key={line} className="flex items-start gap-2">

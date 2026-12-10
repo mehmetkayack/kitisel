@@ -122,7 +122,8 @@
       "paid": "Tu periodo pagado termina el {{date}}. Te enviamos un recordatorio de renovación 3 días antes.",
       "complimentary": "El equipo de Kitisel configuró este plan para ti.",
       "complimentaryUntil": "El equipo de Kitisel configuró este plan para ti hasta el {{date}}.",
-      "trial": "Tienes 3 artículos al mes y 1 sitio. Elige un plan para ampliar tus límites."
+      "trial": "Tienes 3 artículos al mes y 1 sitio. Elige un plan para ampliar tus límites.",
+      "paidAuto": "Tu periodo pagado termina el {{date}}; la renovación automática está activada y se cobrará en tu tarjeta guardada."
     },
     "return": {
       "failedTitle": "El pago no se completó",
@@ -206,7 +207,10 @@
       "submitTransfer": "Ver datos de la transferencia",
       "secure": "El pago lo procesa PayTR, autorizado por el Banco Central de Turquía, con 3D Secure.",
       "cardTryNote": "Se cobra en liras turcas: el importe se convierte al tipo de venta del Banco Central de Turquía en el momento del pago y se muestra en el formulario de pago.",
-      "submitCardTry": "Continuar al pago"
+      "submitCardTry": "Continuar al pago",
+      "autoRenew": "Guardar mi tarjeta y renovar la suscripción automáticamente",
+      "autoRenewHint": "PayTR guarda tu tarjeta; Kitisel nunca ve el número. Al terminar el periodo se cobra en la tarjeta guardada; te avisamos por correo 3 días antes. Puedes desactivarlo cuando quieras.",
+      "autoRenewNote": "Suscripción: se renueva automáticamente con tu tarjeta guardada al final de cada periodo de facturación. Puedes desactivarla con un clic en la página de pago."
     },
     "history": {
       "title": "Historial de pagos",
@@ -225,6 +229,52 @@
     "test": {
       "title": "Modo de prueba",
       "body": "Aún no hay datos bancarios, así que se muestra una cuenta de prueba de ejemplo. No envíes dinero real a ella; puedes probar el flujo aprobando el pedido en el panel de administración. Para una cuenta real, añade BANK_ACCOUNT_HOLDER y los IBAN al archivo .env."
+    },
+    "direct": {
+      "title": "Datos de la tarjeta",
+      "body": "Se cobrarán {{amount}} en tu tarjeta. Los datos van directamente a PayTR y después se abre la pantalla 3D Secure de tu banco.",
+      "owner": "Nombre en la tarjeta",
+      "number": "Número de tarjeta",
+      "month": "Mes de caducidad",
+      "monthHint": "MM",
+      "year": "Año de caducidad",
+      "yearHint": "AA",
+      "cvv": "Código de seguridad (CVV)",
+      "storeNote": "La entidad de pago PayTR guarda tu tarjeta y la usa para los pagos automáticos de los siguientes periodos. Kitisel nunca ve ni guarda el número ni el código de seguridad.",
+      "submit": "Pagar {{amount}}",
+      "secure": "El pago se realiza con 3D Secure a través de PayTR, con licencia del Banco Central de Turquía.",
+      "testCards": "Modo de prueba: no se hace ningún cargo real. Tarjeta de prueba: 4355 0843 5508 4358, caducidad 12/30, CVV 000.",
+      "errors": {
+        "owner": "Escribe el nombre que aparece en la tarjeta.",
+        "number": "Revisa el número de tarjeta.",
+        "month": "Escribe un mes entre 01 y 12.",
+        "year": "Escribe el año con dos cifras (p. ej., 29).",
+        "cvv": "Escribe el código de 3 o 4 cifras del reverso de la tarjeta."
+      }
+    },
+    "subscription": {
+      "title": "Renovación automática",
+      "on": "Activada",
+      "off": "Desactivada",
+      "next": "El próximo pago de {{amount}} se cobrará en tu tarjeta guardada el {{date}}.",
+      "offBody": "La renovación automática está desactivada. Tu plan sigue activo hasta el final del periodo pagado; después tendrás que pagar de nuevo.",
+      "failedTitle": "No pudimos cobrar el último pago",
+      "failedBody": "Lo intentaremos de nuevo en los próximos días. Tu plan sigue activo hasta el {{date}}; si para entonces no se cobra, tus límites vuelven al nivel de prueba.",
+      "reason": "Mensaje del banco: {{reason}}",
+      "card": "Tarjeta",
+      "expires": "Caduca {{date}}",
+      "tryNote": "Se cobra en TRY: el importe se convierte al tipo de venta del Banco Central de Turquía del día del cobro.",
+      "changeCard": "Para cambiar de tarjeta, paga abajo con una tarjeta nueva: se guarda la nueva y se elimina la anterior.",
+      "turnOn": "Activar la renovación automática",
+      "turnOff": "Desactivar la renovación automática",
+      "turnedOn": "Renovación automática activada.",
+      "turnedOff": "Renovación automática desactivada. Tu plan sigue activo hasta el final del periodo.",
+      "remove": "Eliminar tarjeta",
+      "removeTitle": "¿Eliminar la tarjeta guardada?",
+      "removeBody": "La tarjeta también se elimina de PayTR y se desactiva la renovación automática. Tu plan sigue activo hasta el final del periodo pagado.",
+      "keep": "Cancelar",
+      "removeConfirm": "Eliminar tarjeta",
+      "cardRemoved": "Tarjeta eliminada."
     }
   }
 }

@@ -122,7 +122,8 @@
       "paid": "Ihr bezahlter Zeitraum endet am {{date}}. Drei Tage vorher erinnern wir Sie an die Verlängerung.",
       "complimentary": "Dieses Paket wurde Ihnen vom Kitisel-Team eingerichtet.",
       "complimentaryUntil": "Dieses Paket wurde Ihnen vom Kitisel-Team bis {{date}} eingerichtet.",
-      "trial": "Sie haben 3 Artikel pro Monat und 1 Website. Wählen Sie ein Paket, um Ihre Kontingente zu erhöhen."
+      "trial": "Sie haben 3 Artikel pro Monat und 1 Website. Wählen Sie ein Paket, um Ihre Kontingente zu erhöhen.",
+      "paidAuto": "Ihr bezahlter Zeitraum endet am {{date}}; die automatische Verlängerung ist aktiv und Ihre gespeicherte Karte wird belastet."
     },
     "return": {
       "failedTitle": "Die Zahlung wurde nicht abgeschlossen",
@@ -206,7 +207,10 @@
       "submitTransfer": "Überweisungsdaten anzeigen",
       "secure": "Die Zahlung wird über PayTR, lizenziert von der türkischen Zentralbank, mit 3D Secure abgewickelt.",
       "cardTryNote": "Ihre Karte wird in Türkischen Lira belastet: Der Betrag wird zum Devisenverkaufskurs der türkischen Zentralbank zum Zahlungszeitpunkt umgerechnet und im Zahlungsformular angezeigt.",
-      "submitCardTry": "Weiter zur Zahlung"
+      "submitCardTry": "Weiter zur Zahlung",
+      "autoRenew": "Karte speichern und Abo automatisch verlängern",
+      "autoRenewHint": "Ihre Karte wird bei PayTR gespeichert; Kitisel sieht Ihre Kartennummer nie. Am Ende des Zeitraums wird die gespeicherte Karte belastet; wir informieren Sie 3 Tage vorher per E-Mail. Sie können das jederzeit ausschalten.",
+      "autoRenewNote": "Abo: verlängert sich am Ende jedes Abrechnungszeitraums automatisch über Ihre gespeicherte Karte. Sie können es auf der Zahlungsseite mit einem Klick ausschalten."
     },
     "history": {
       "title": "Zahlungsverlauf",
@@ -225,6 +229,52 @@
     "test": {
       "title": "Testmodus",
       "body": "Es sind noch keine Bankdaten hinterlegt, daher wird ein Beispiel-Testkonto angezeigt. Überweisen Sie kein echtes Geld darauf; Sie können den Ablauf testen, indem Sie die Bestellung im Admin-Bereich freigeben. Für ein echtes Konto tragen Sie BANK_ACCOUNT_HOLDER und die IBANs in die .env-Datei ein."
+    },
+    "direct": {
+      "title": "Kartendaten",
+      "body": "Ihre Karte wird mit {{amount}} belastet. Die Daten gehen direkt an PayTR, danach öffnet sich die 3D-Secure-Seite Ihrer Bank.",
+      "owner": "Name auf der Karte",
+      "number": "Kartennummer",
+      "month": "Ablaufmonat",
+      "monthHint": "MM",
+      "year": "Ablaufjahr",
+      "yearHint": "JJ",
+      "cvv": "Sicherheitscode (CVV)",
+      "storeNote": "Ihre Karte wird vom Zahlungsinstitut PayTR gespeichert und für automatische Zahlungen in späteren Zeiträumen verwendet. Kitisel sieht und speichert weder Kartennummer noch Sicherheitscode.",
+      "submit": "{{amount}} bezahlen",
+      "secure": "Die Zahlung erfolgt mit 3D Secure über PayTR, lizenziert von der türkischen Zentralbank.",
+      "testCards": "Testmodus: keine echte Abbuchung. Testkarte: 4355 0843 5508 4358, gültig bis 12/30, CVV 000.",
+      "errors": {
+        "owner": "Geben Sie den Namen auf der Karte ein.",
+        "number": "Prüfen Sie die Kartennummer.",
+        "month": "Geben Sie einen Monat zwischen 01 und 12 ein.",
+        "year": "Geben Sie das Jahr zweistellig ein (z. B. 29).",
+        "cvv": "Geben Sie den 3- oder 4-stelligen Code auf der Kartenrückseite ein."
+      }
+    },
+    "subscription": {
+      "title": "Automatische Verlängerung",
+      "on": "Aktiv",
+      "off": "Aus",
+      "next": "Die nächste Zahlung von {{amount}} wird am {{date}} von Ihrer gespeicherten Karte abgebucht.",
+      "offBody": "Die automatische Verlängerung ist aus. Ihr Paket bleibt bis zum Ende des bezahlten Zeitraums aktiv; danach müssen Sie erneut bezahlen.",
+      "failedTitle": "Die letzte Zahlung ist fehlgeschlagen",
+      "failedBody": "Wir versuchen es in den nächsten Tagen erneut. Ihr Paket bleibt bis {{date}} aktiv; geht bis dahin keine Zahlung ein, kehren Ihre Limits auf das Testniveau zurück.",
+      "reason": "Meldung der Bank: {{reason}}",
+      "card": "Karte",
+      "expires": "Gültig bis {{date}}",
+      "tryNote": "Abbuchung in TRY: Der Betrag wird zum Devisenverkaufskurs der türkischen Zentralbank am Abbuchungstag umgerechnet.",
+      "changeCard": "Um Ihre Karte zu ändern, zahlen Sie unten mit einer neuen Karte: Die neue Karte wird gespeichert, die alte gelöscht.",
+      "turnOn": "Automatische Verlängerung einschalten",
+      "turnOff": "Automatische Verlängerung ausschalten",
+      "turnedOn": "Automatische Verlängerung ist aktiv.",
+      "turnedOff": "Automatische Verlängerung ist aus. Ihr Paket bleibt bis zum Ende des Zeitraums aktiv.",
+      "remove": "Karte entfernen",
+      "removeTitle": "Gespeicherte Karte entfernen?",
+      "removeBody": "Die Karte wird auch bei PayTR gelöscht und die automatische Verlängerung ausgeschaltet. Ihr Paket bleibt bis zum Ende des bezahlten Zeitraums aktiv.",
+      "keep": "Abbrechen",
+      "removeConfirm": "Karte entfernen",
+      "cardRemoved": "Karte entfernt."
     }
   }
 }

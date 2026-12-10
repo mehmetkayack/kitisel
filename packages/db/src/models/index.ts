@@ -9,7 +9,7 @@ import { AiVisibilityCheck, AiVisibilityPrompt, GscConnection, GscDailyMetric, G
 import { ProductEvent } from './product-event';
 import { ContentRefresh } from './refresh';
 import { BlogPost, ContactMessage, Testimonial } from './marketing';
-import { BillingOrder } from './billing';
+import { BillingCard, BillingOrder } from './billing';
 import { SalesLead, SalesLeadEvent, SalesSocialPost } from './sales';
 
 export { AuditLog, EmailVerification, Membership, Organization, PasswordReset, RefreshToken, User };
@@ -19,10 +19,10 @@ export { AiVisibilityCheck, AiVisibilityPrompt, GscConnection, GscDailyMetric, G
 export type { GscSyncKind, ImpactActionKind, OpportunityKind, OpportunityStatus, SyncStatus } from './results';
 export { ContentRefresh };
 export { BlogPost, ContactMessage, Testimonial };
-export { BillingOrder };
+export { BillingCard, BillingOrder };
 export { SalesLead, SalesLeadEvent, SalesSocialPost };
 export type { SalesChannel, SalesLeadEventType, SalesLeadStatus, SalesPostPillar, SalesPostStatus, SalesSector, SalesSource } from './sales';
-export type { BillingMethod, BillingOrderStatus, TransferCurrency } from './billing';
+export type { BillingMethod, BillingOrderKind, BillingOrderStatus, TransferCurrency } from './billing';
 export type { BlogPostOrigin, BlogPostStatus, ContactMessageStatus, TestimonialStatus, TestimonialTranslation, TestimonialTranslationStatus } from './marketing';
 export type { RefreshChange, RefreshOriginal, RefreshStatus, RefreshSuggestion } from './refresh';
 export { CREDENTIAL_KINDS } from './content';
@@ -86,6 +86,7 @@ export function initModels(sequelize: Sequelize): void {
   BlogPost.initModel(sequelize);
   Testimonial.initModel(sequelize);
   BillingOrder.initModel(sequelize);
+  BillingCard.initModel(sequelize);
   SalesLead.initModel(sequelize);
   SalesLeadEvent.initModel(sequelize);
   SalesSocialPost.initModel(sequelize);

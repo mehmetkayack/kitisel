@@ -15,7 +15,16 @@ export interface RenderedEmail {
   text: string;
 }
 
-type ActionTemplate = 'verifyEmail' | 'resetPassword' | 'articleReady' | 'freeAnalysis' | 'paymentReceived' | 'renewalReminder' | 'bankTransferOrder';
+type ActionTemplate =
+  | 'verifyEmail'
+  | 'resetPassword'
+  | 'articleReady'
+  | 'freeAnalysis'
+  | 'paymentReceived'
+  | 'renewalReminder'
+  | 'autoRenewNotice'
+  | 'paymentFailed'
+  | 'bankTransferOrder';
 
 async function renderAction(
   template: ActionTemplate,
@@ -107,6 +116,16 @@ export function renderPaymentReceived(locale: Locale, vars: { name: string; url:
 /** Ödenmiş dönem bitmek üzere: yenileme hatırlatması (5 dil) */
 export function renderRenewalReminder(locale: Locale, vars: { name: string; url: string; plan: string; until: string }) {
   return renderAction('renewalReminder', locale, vars);
+}
+
+/** Otomatik yenileme yaklaşıyor: kayıtlı karttan çekilecek tutar ve tarih (5 dil) */
+export function renderAutoRenewNotice(locale: Locale, vars: { name: string; url: string; plan: string; date: string; amount: string }) {
+  return renderAction('autoRenewNotice', locale, vars);
+}
+
+/** Otomatik yenileme ödemesi alınamadı: ek süre sonu ve kart değiştirme yolu (5 dil) */
+export function renderPaymentFailed(locale: Locale, vars: { name: string; url: string; plan: string; until: string }) {
+  return renderAction('paymentFailed', locale, vars);
 }
 
 /** Yeni havale/EFT siparişi: yöneticiye bildirim (5 dil) */

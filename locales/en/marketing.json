@@ -141,7 +141,7 @@
     "billedYearly": "Billed {{value}} yearly",
     "popular": "Most popular",
     "start": "Start your 7-day free trial",
-    "policy": "No automatic charges, you renew each period yourself; full refund within 14 days of your first payment, no questions asked.",
+    "policy": "With card payments you choose automatic renewal and can turn it off in one click; with bank transfer or one-time payments you renew each period yourself. Full refund within 14 days of your first payment, no questions asked.",
     "plans": {
       "starter": {
         "name": "Starter",
@@ -164,12 +164,13 @@
       "languages": "{{value}} content languages",
       "allLanguages": "All content languages",
       "team": "{{value}} team members",
-      "aiVisibility": "AI visibility tracking"
+      "aiVisibility": "AI visibility tracking",
+      "covers": "Cover image for every article"
     },
     "policyLink": "Cancellation and refund policy",
     "exVat": "+ VAT",
     "homeTitle": "A fraction of what an agency costs.",
-    "homeBody": "7-day trial · 14-day no-questions refund · No automatic charges"
+    "homeBody": "7-day trial · 14-day no-questions refund · Cancel anytime"
   },
   "faq": {
     "eyebrow": "FAQ",
@@ -184,7 +185,7 @@
     },
     "q3": {
       "q": "Will articles go live without my approval?",
-      "a": "Not by default. In approval mode every article comes to you first; you can edit, rewrite or reject it. If you like, you can turn on automatic publishing for articles that pass the quality bar."
+      "a": "No. Every article comes to you first; you can edit, rewrite or reject it. Nothing you haven't approved is sent to your site."
     },
     "q4": {
       "q": "What’s in the free analysis?",
@@ -196,7 +197,7 @@
     },
     "q6": {
       "q": "How do cancellation and refunds work?",
-      "a": "Cancel your subscription from the dashboard at any time. You get a full refund within 14 days of your first payment."
+      "a": "Turn off automatic renewal from the dashboard at any time; your plan stays active until the end of the period you paid for. You get a full refund within 14 days of your first payment."
     }
   },
   "final": {

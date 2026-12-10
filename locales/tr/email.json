@@ -67,6 +67,24 @@
     "button": "Paketimi yenile",
     "ignore": "Bu e-postayı Kitisel paketinizin süresi dolmak üzere olduğu için alıyorsunuz."
   },
+  "autoRenewNotice": {
+    "subject": "Kitisel {{plan}} aboneliğiniz {{date}} tarihinde yenilenecek",
+    "preview": "Kayıtlı kartınızdan {{amount}} çekilecek.",
+    "heading": "Aboneliğiniz yenilenecek",
+    "body": "{{plan}} aboneliğiniz {{date}} tarihinde otomatik yenilenecek ve kayıtlı kartınızdan {{amount}} çekilecek. Bir şey yapmanız gerekmiyor.",
+    "expires": "Kartla TL ödemede tutar, çekim günündeki TCMB döviz satış kuruyla TL'ye çevrilir. Otomatik yenilemeyi Ödeme sayfasından kapatabilirsiniz; paketiniz ödenmiş dönemin sonuna kadar açık kalır.",
+    "button": "Aboneliğimi yönet",
+    "ignore": "Bu e-postayı Kitisel aboneliğiniz otomatik yenilendiği için alıyorsunuz."
+  },
+  "paymentFailed": {
+    "subject": "Ödemeniz alınamadı: Kitisel {{plan}}",
+    "preview": "Paketiniz {{until}} tarihine kadar açık; yeniden deneyeceğiz.",
+    "heading": "Ödemeniz alınamadı",
+    "body": "{{plan}} aboneliğinizin yenileme ödemesi kayıtlı kartınızdan alınamadı. Önümüzdeki günlerde yeniden deneyeceğiz; paketiniz {{until}} tarihine kadar açık kalır.",
+    "expires": "Kartınızı değiştirmek için Ödeme sayfasından yeni kartla ödeme yapın: yeni kart kaydedilir ve paketiniz hemen yenilenir. Ödeme alınamazsa hiçbir veriniz silinmez; haklarınız deneme düzeyine döner.",
+    "button": "Ödeme sayfasını aç",
+    "ignore": "Bu e-postayı Kitisel aboneliğinizin ödemesi alınamadığı için alıyorsunuz."
+  },
   "bankTransferOrder": {
     "subject": "Yeni havale siparişi: {{reference}}",
     "preview": "{{org}}, {{amount}} tutarında havale/EFT siparişi oluşturdu.",

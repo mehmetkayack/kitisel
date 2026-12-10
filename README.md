@@ -119,6 +119,6 @@ Gemini ücretsiz katmanında görsel üretimi kotası olmayabilir: bu durumda ka
 
 ## Sonraki fazlarda eklenecek bölümler
 
-- Otomatik yenileme (PayTR kayıtlı karttan tekrarlayan ödeme ve Non-3D izni mağaza hesabında PayTR onayıyla açılır). Şimdilik ödeme sayfası (`/app/billing`) kartla (PayTR iFrame, `PAYTR_TEST_MODE=true` ile test_mode=1; ayrı sandbox yok) ve havale/EFT ile dönemlik ödeme alır; havale admin → Ödemeler'den onaylanır
+- Ödeme sayfası (`/app/billing`): kartla abonelik (PayTR Direkt API, kart PayTR'de saklanır, dönem sonunda otomatik çekim; `PAYTR_RECURRING=true`), tek seferlik kart (iFrame) ve havale/EFT. `PAYTR_TEST_MODE=true` ile test_mode=1 (ayrı sandbox yok); havale admin → Ödemeler'den onaylanır. Kalan: iade API'si, fatura listesi
 - Test WordPress sitesi (Docker) (Faz 3)
 - Production yayına alma ve yedekleme (Faz 7)

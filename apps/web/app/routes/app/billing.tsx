@@ -8,7 +8,7 @@ import { Link, useSearchParams } from 'react-router';
 import { COUNTRY_CODES, orderAmounts, PLAN_CODES, PLANS } from '@upvine/config';
 import type { BillingInterval, PlanCode } from '@upvine/config';
 import { checkoutSchema } from '@upvine/shared';
-import type { BankAccountDto, BillingOrderDto, BillingOverview, CheckoutFormValues, CheckoutResponse } from '@upvine/shared';
+import type { BankAccountDto, BillingOrderDto, BillingOverview, CheckoutFormValues, CheckoutResponse, DirectCardFormDto } from '@upvine/shared';
 import {
   Alert,
   Button,
@@ -30,6 +30,7 @@ import {
 } from '@upvine/ui';
 import { useFieldError } from '../../components/auth-ui';
 import { OrderStatusBadge, planName, transferAmount, useMoney } from '../../components/billing/billing-ui';
+import { DirectCardForm, SubscriptionPanel } from '../../components/billing/subscription';
 import { PageHeader } from '../../components/page-header';
 import { api, ApiError } from '../../lib/api';
 import { useFormatters } from '../../lib/sites';
@@ -48,14 +49,15 @@ declare global {
 const OVERVIEW_KEY = ['billing'] as const;
 
 /**
- * Paket ve ödeme (Bölüm 7.15): kart (PayTR, güvenli ödeme formu iframe'de) veya havale/EFT. Her ödeme bir
- * dönem açar; paket ödeme bildirimi (kart) ya da admin onayı (havale) gelince açılır.
+ * Paket ve ödeme (Bölüm 7.15): kartla abonelik (PayTR Direkt API, kart saklanır, dönem sonunda otomatik çekim), tek
+ * seferlik kart (PayTR iFrame) veya havale/EFT. Paket ödeme bildirimi (kart) ya da admin onayı (havale) gelince açılır.
  */
 export default function BillingPage() {
   const { t } = useTranslation('app');
   const [params, setParams] = useSearchParams();
   const overview = useQuery({ queryKey: OVERVIEW_KEY, queryFn: () => api<BillingOverview>('/billing') });
   const [iframeUrl, setIframeUrl] = useState<string | null>(null);
+  const [direct, setDirect] = useState<{ form: DirectCardFormDto; order: BillingOrderDto } | null>(null);
 
   // PayTR ödeme sonrası dönüş adresini iframe'in içinde açar: üst pencereye taşı
   useEffect(() => {
@@ -85,8 +87,11 @@ export default function BillingPage() {
       ) : (
         <>
           <CurrentPlan data={overview.data} />
+          <SubscriptionPanel data={overview.data.subscription} canManage={overview.data.canManage} cardTry={overview.data.cardCurrency === 'TRY'} queryKey={OVERVIEW_KEY} />
           {overview.data.pendingTransfer ? <PendingTransfer order={overview.data.pendingTransfer} accounts={overview.data.bankAccounts} canManage={overview.data.canManage} /> : null}
-          {iframeUrl ? (
+          {direct ? (
+            <DirectCardForm form={direct.form} order={direct.order} onBack={() => setDirect(null)} />
+          ) : iframeUrl ? (
             <CardPayment url={iframeUrl} onBack={() => setIframeUrl(null)} />
           ) : !overview.data.canManage ? (
             <Alert tone="info">{t('billing.notAllowed')}</Alert>
@@ -95,7 +100,7 @@ export default function BillingPage() {
               {t('billing.unavailableBody')}
             </Alert>
           ) : (
-            <CheckoutForm data={overview.data} initialPlan={params.get('plan')} onCard={setIframeUrl} />
+            <CheckoutForm data={overview.data} initialPlan={params.get('plan')} onCard={setIframeUrl} onDirect={setDirect} />
           )}
           <OrderHistory orders={overview.data.orders} />
         </>
@@ -109,7 +114,9 @@ function CurrentPlan({ data }: { data: BillingOverview }) {
   const fmt = useFormatters();
   const body =
     data.plan && data.planSource === 'paid' && data.currentPeriodEnd
-      ? t('billing.current.paid', { date: fmt.date(data.currentPeriodEnd) })
+      ? data.subscription.autoRenew
+        ? t('billing.current.paidAuto', { date: fmt.date(data.currentPeriodEnd) })
+        : t('billing.current.paid', { date: fmt.date(data.currentPeriodEnd) })
       : data.plan && data.planSource === 'complimentary'
         ? data.entitlementExpiresAt
           ? t('billing.current.complimentaryUntil', { date: fmt.date(data.entitlementExpiresAt) })
@@ -285,7 +292,17 @@ function CardPayment({ url, onBack }: { url: string; onBack: () => void }) {
   );
 }
 
-function CheckoutForm({ data, initialPlan, onCard }: { data: BillingOverview; initialPlan: string | null; onCard: (url: string) => void }) {
+function CheckoutForm({
+  data,
+  initialPlan,
+  onCard,
+  onDirect,
+}: {
+  data: BillingOverview;
+  initialPlan: string | null;
+  onCard: (url: string) => void;
+  onDirect: (v: { form: DirectCardFormDto; order: BillingOrderDto }) => void;
+}) {
   const { t, i18n } = useTranslation('app');
   const fieldError = useFieldError();
   const money = useMoney();
@@ -308,6 +325,8 @@ function CheckoutForm({ data, initialPlan, onCard }: { data: BillingOverview; in
       interval: 'monthly',
       method: methods[0],
       transferCurrency: data.methods.bankTransfer[0] ?? null,
+      // Kartla abonelik açıksa varsayılan: kart saklansın, dönem sonunda otomatik yenilensin
+      autoRenew: data.subscription.available,
       billingType: p.billingType ?? 'individual',
       billingName: p.billingName ?? '',
       phone: p.phone ?? '',
@@ -331,7 +350,10 @@ function CheckoutForm({ data, initialPlan, onCard }: { data: BillingOverview; in
     setServerError(null);
     try {
       const res = await api<CheckoutResponse>('/billing/checkout', { method: 'POST', body: v });
-      if (res.iframeUrl) {
+      if (res.directForm) {
+        onDirect({ form: res.directForm, order: res.order });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (res.iframeUrl) {
         onCard(res.iframeUrl);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
@@ -449,6 +471,16 @@ function CheckoutForm({ data, initialPlan, onCard }: { data: BillingOverview; in
             />
           ) : null}
 
+          {values.method === 'card' && data.subscription.available ? (
+            <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-ink">
+              <input type="checkbox" className="mt-1 size-4 shrink-0 accent-primary" {...form.register('autoRenew')} />
+              <span className="flex flex-col gap-1">
+                <span className="font-medium">{t('billing.form.autoRenew')}</span>
+                <span className="text-ink-muted">{t('billing.form.autoRenewHint')}</span>
+              </span>
+            </label>
+          ) : null}
+
           <section aria-labelledby="billing-summary" className="flex flex-col gap-2 rounded-card bg-surface-muted p-4">
             <h3 id="billing-summary" className="font-semibold text-ink">
               {t('billing.form.summary')}
@@ -469,7 +501,11 @@ function CheckoutForm({ data, initialPlan, onCard }: { data: BillingOverview; in
             </dl>
             {values.method === 'bank_transfer' && values.transferCurrency === 'TRY' ? <p className="text-xs text-ink-muted">{t('billing.form.tryNote')}</p> : null}
             {values.method === 'card' && data.cardCurrency === 'TRY' ? <p className="text-xs text-ink-muted">{t('billing.form.cardTryNote')}</p> : null}
-            <p className="text-xs text-ink-muted">{t('billing.form.noAutoRenew')}</p>
+            <p className="text-xs text-ink-muted">
+              {values.method === 'card' && data.subscription.available && values.autoRenew
+                ? t('billing.form.autoRenewNote')
+                : t('billing.form.noAutoRenew')}
+            </p>
           </section>
 
           <div className="flex flex-col gap-1">

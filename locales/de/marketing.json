@@ -141,7 +141,7 @@
     "billedYearly": "Jährlich {{value}}",
     "popular": "Am beliebtesten",
     "start": "7 Tage kostenlos testen",
-    "policy": "Keine automatischen Abbuchungen, Sie verlängern jeden Zeitraum selbst; volle Rückerstattung innerhalb von 14 Tagen nach der ersten Zahlung, ohne Angabe von Gründen.",
+    "policy": "Bei Kartzahlung wählen Sie die automatische Verlängerung selbst und schalten sie mit einem Klick ab; bei Überweisung oder Einmalzahlung verlängern Sie jeden Zeitraum selbst. Volle Rückerstattung innerhalb von 14 Tagen nach der ersten Zahlung, ohne Angabe von Gründen.",
     "plans": {
       "starter": {
         "name": "Starter",
@@ -164,12 +164,13 @@
       "languages": "{{value}} Inhaltssprachen",
       "allLanguages": "Alle Inhaltssprachen",
       "team": "{{value}} Teammitglieder",
-      "aiVisibility": "KI-Sichtbarkeit"
+      "aiVisibility": "KI-Sichtbarkeit",
+      "covers": "Titelbild für jeden Artikel"
     },
     "policyLink": "Kündigungs- und Erstattungsrichtlinie",
     "exVat": "zzgl. MwSt.",
     "homeTitle": "Ein Bruchteil der Kosten einer Agentur.",
-    "homeBody": "7 Tage testen · 14 Tage Geld zurück · Keine automatischen Abbuchungen"
+    "homeBody": "7 Tage testen · 14 Tage Geld zurück · Jederzeit kündbar"
   },
   "faq": {
     "eyebrow": "Häufige Fragen",
@@ -184,7 +185,7 @@
     },
     "q3": {
       "q": "Werden Artikel ohne meine Freigabe veröffentlicht?",
-      "a": "Standardmäßig nicht. Im Freigabemodus kommt jeder Artikel zuerst zu Ihnen; Sie können ihn bearbeiten, neu schreiben lassen oder ablehnen. Auf Wunsch veröffentlichen wir Artikel, die die Qualitätsschwelle erreichen, automatisch."
+      "a": "Nein. Jeder Artikel kommt zuerst zu Ihnen; Sie können ihn bearbeiten, neu schreiben lassen oder ablehnen. Nichts, was Sie nicht freigegeben haben, wird an Ihre Website gesendet."
     },
     "q4": {
       "q": "Was enthält die kostenlose Analyse?",
@@ -196,7 +197,7 @@
     },
     "q6": {
       "q": "Wie funktionieren Kündigung und Rückerstattung?",
-      "a": "Sie können Ihr Abo jederzeit im Dashboard kündigen. Innerhalb von 14 Tagen nach der ersten Zahlung erhalten Sie den vollen Betrag zurück."
+      "a": "Sie können die automatische Verlängerung jederzeit im Dashboard abschalten; Ihr Paket bleibt bis zum Ende des bezahlten Zeitraums aktiv. Innerhalb von 14 Tagen nach der ersten Zahlung erhalten Sie den vollen Betrag zurück."
     }
   },
   "final": {

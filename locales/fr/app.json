@@ -122,7 +122,8 @@
       "paid": "Votre période payée se termine le {{date}}. Nous envoyons un rappel de renouvellement 3 jours avant.",
       "complimentary": "Ce forfait a été configuré pour vous par l’équipe Kitisel.",
       "complimentaryUntil": "Ce forfait a été configuré pour vous par l’équipe Kitisel jusqu’au {{date}}.",
-      "trial": "Vous disposez de 3 articles par mois et d’un site. Choisissez un forfait pour augmenter vos limites."
+      "trial": "Vous disposez de 3 articles par mois et d’un site. Choisissez un forfait pour augmenter vos limites.",
+      "paidAuto": "Votre période payée se termine le {{date}} ; le renouvellement automatique est activé et votre carte enregistrée sera débitée."
     },
     "return": {
       "failedTitle": "Le paiement n’a pas abouti",
@@ -206,7 +207,10 @@
       "submitTransfer": "Afficher les informations de virement",
       "secure": "Le paiement est traité par PayTR, agréé par la Banque centrale de Turquie, avec 3D Secure.",
       "cardTryNote": "Votre carte est débitée en livres turques : le montant est converti au taux de vente de la Banque centrale de Turquie au moment du paiement et affiché dans le formulaire.",
-      "submitCardTry": "Continuer vers le paiement"
+      "submitCardTry": "Continuer vers le paiement",
+      "autoRenew": "Enregistrer ma carte et renouveler l’abonnement automatiquement",
+      "autoRenewHint": "Votre carte est conservée par PayTR ; Kitisel ne voit jamais votre numéro de carte. À la fin de la période, la carte enregistrée est débitée ; nous vous prévenons par e-mail 3 jours avant. Vous pouvez le désactiver à tout moment.",
+      "autoRenewNote": "Abonnement : renouvelé automatiquement avec votre carte enregistrée à la fin de chaque période de facturation. Vous pouvez le désactiver en un clic sur la page de paiement."
     },
     "history": {
       "title": "Historique des paiements",
@@ -225,6 +229,52 @@
     "test": {
       "title": "Mode test",
       "body": "Aucune information bancaire n’est encore saisie, un compte de test fictif est donc affiché. N’y envoyez pas d’argent réel ; vous pouvez tester le parcours en validant la commande dans l’administration. Pour un vrai compte, ajoutez BANK_ACCOUNT_HOLDER et les IBAN dans le fichier .env."
+    },
+    "direct": {
+      "title": "Informations de carte",
+      "body": "{{amount}} seront débités sur votre carte. Les informations sont envoyées directement à PayTR, puis l’écran 3D Secure de votre banque s’ouvre.",
+      "owner": "Nom sur la carte",
+      "number": "Numéro de carte",
+      "month": "Mois d’expiration",
+      "monthHint": "MM",
+      "year": "Année d’expiration",
+      "yearHint": "AA",
+      "cvv": "Code de sécurité (CVV)",
+      "storeNote": "Votre carte est conservée par l’établissement de paiement PayTR et utilisée pour les paiements automatiques des périodes suivantes. Kitisel ne voit ni ne conserve votre numéro de carte ou votre code de sécurité.",
+      "submit": "Payer {{amount}}",
+      "secure": "Le paiement est effectué avec 3D Secure via PayTR, agréé par la Banque centrale de Turquie.",
+      "testCards": "Mode test : aucun débit réel. Carte de test : 4355 0843 5508 4358, expiration 12/30, CVV 000.",
+      "errors": {
+        "owner": "Saisissez le nom figurant sur la carte.",
+        "number": "Vérifiez le numéro de carte.",
+        "month": "Saisissez un mois entre 01 et 12.",
+        "year": "Saisissez l’année sur deux chiffres (ex. 29).",
+        "cvv": "Saisissez le code à 3 ou 4 chiffres au dos de la carte."
+      }
+    },
+    "subscription": {
+      "title": "Renouvellement automatique",
+      "on": "Activé",
+      "off": "Désactivé",
+      "next": "Le prochain paiement de {{amount}} sera débité sur votre carte enregistrée le {{date}}.",
+      "offBody": "Le renouvellement automatique est désactivé. Votre forfait reste actif jusqu’à la fin de la période payée ; ensuite, vous devrez payer à nouveau.",
+      "failedTitle": "Le dernier paiement n’a pas abouti",
+      "failedBody": "Nous réessaierons dans les prochains jours. Votre forfait reste actif jusqu’au {{date}} ; si aucun paiement n’aboutit d’ici là, vos limites reviennent au niveau de l’essai.",
+      "reason": "Message de la banque : {{reason}}",
+      "card": "Carte",
+      "expires": "Expire {{date}}",
+      "tryNote": "Débit en TRY : le montant est converti au cours vendeur de la Banque centrale de Turquie du jour du débit.",
+      "changeCard": "Pour changer de carte, payez ci-dessous avec une nouvelle carte : la nouvelle est enregistrée et l’ancienne supprimée.",
+      "turnOn": "Activer le renouvellement automatique",
+      "turnOff": "Désactiver le renouvellement automatique",
+      "turnedOn": "Renouvellement automatique activé.",
+      "turnedOff": "Renouvellement automatique désactivé. Votre forfait reste actif jusqu’à la fin de la période.",
+      "remove": "Supprimer la carte",
+      "removeTitle": "Supprimer la carte enregistrée ?",
+      "removeBody": "La carte est aussi supprimée chez PayTR et le renouvellement automatique est désactivé. Votre forfait reste actif jusqu’à la fin de la période payée.",
+      "keep": "Annuler",
+      "removeConfirm": "Supprimer la carte",
+      "cardRemoved": "Carte supprimée."
     }
   }
 }

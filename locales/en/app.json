@@ -122,7 +122,8 @@
       "paid": "Your paid period ends on {{date}}. We send a renewal reminder 3 days before.",
       "complimentary": "This plan was set up for you by the Kitisel team.",
       "complimentaryUntil": "This plan was set up for you by the Kitisel team until {{date}}.",
-      "trial": "You have 3 articles a month and 1 site. Choose a plan to raise your limits."
+      "trial": "You have 3 articles a month and 1 site. Choose a plan to raise your limits.",
+      "paidAuto": "Your paid period ends on {{date}}; automatic renewal is on and your saved card will be charged."
     },
     "return": {
       "failedTitle": "The payment didn’t go through",
@@ -206,7 +207,10 @@
       "submitTransfer": "Show transfer details",
       "secure": "Payments are processed by PayTR, licensed by the Central Bank of Turkey, with 3D Secure.",
       "cardTryNote": "Your card is charged in Turkish lira: the amount is converted at the CBRT selling rate at the time of payment and shown in the payment form.",
-      "submitCardTry": "Continue to payment"
+      "submitCardTry": "Continue to payment",
+      "autoRenew": "Save my card and renew my subscription automatically",
+      "autoRenewHint": "Your card is stored by PayTR; Kitisel never sees your card number. When the period ends, your saved card is charged; we email you 3 days before. You can turn this off at any time.",
+      "autoRenewNote": "Subscription: renews automatically from your saved card at the end of each billing period. You can turn it off with one click on the billing page."
     },
     "history": {
       "title": "Payment history",
@@ -225,6 +229,52 @@
     "test": {
       "title": "Test mode",
       "body": "Bank details aren’t set yet, so a sample test account is shown. Don’t send real money to it; you can try the flow by approving the order in the admin panel. For a real account, add BANK_ACCOUNT_HOLDER and the IBANs to the .env file."
+    },
+    "direct": {
+      "title": "Card details",
+      "body": "{{amount}} will be charged to your card. Your details go directly to PayTR, then your bank's 3D Secure screen opens.",
+      "owner": "Name on card",
+      "number": "Card number",
+      "month": "Expiry month",
+      "monthHint": "MM",
+      "year": "Expiry year",
+      "yearHint": "YY",
+      "cvv": "Security code (CVV)",
+      "storeNote": "Your card is stored by the payment institution PayTR and used for automatic payments in later periods. Kitisel never sees or stores your card number or security code.",
+      "submit": "Pay {{amount}}",
+      "secure": "Payment is taken with 3D Secure through PayTR, licensed by the Central Bank of the Republic of Türkiye.",
+      "testCards": "Test mode: no real charge. Test card: 4355 0843 5508 4358, expiry 12/30, CVV 000.",
+      "errors": {
+        "owner": "Enter the name on the card.",
+        "number": "Check the card number.",
+        "month": "Enter a month between 01 and 12.",
+        "year": "Enter the year with two digits (e.g. 29).",
+        "cvv": "Enter the 3 or 4 digit code on the back of the card."
+      }
+    },
+    "subscription": {
+      "title": "Automatic renewal",
+      "on": "On",
+      "off": "Off",
+      "next": "Your next payment of {{amount}} will be charged to your saved card on {{date}}.",
+      "offBody": "Automatic renewal is off. Your plan stays active until the end of the paid period; after that you need to pay again.",
+      "failedTitle": "We couldn't take the last payment",
+      "failedBody": "We will try again over the next few days. Your plan stays active until {{date}}; if no payment goes through by then, your limits return to the trial level.",
+      "reason": "Bank's message: {{reason}}",
+      "card": "Card",
+      "expires": "Expires {{date}}",
+      "tryNote": "Charged to your card in TRY: the amount is converted at the CBRT selling rate on the day of the charge.",
+      "changeCard": "To change your card, pay with a new card below: the new card is saved and the old one is deleted.",
+      "turnOn": "Turn on automatic renewal",
+      "turnOff": "Turn off automatic renewal",
+      "turnedOn": "Automatic renewal is on.",
+      "turnedOff": "Automatic renewal is off. Your plan stays active until the end of the period.",
+      "remove": "Remove card",
+      "removeTitle": "Remove the saved card?",
+      "removeBody": "The card is also deleted from PayTR and automatic renewal turns off. Your plan stays active until the end of the paid period.",
+      "keep": "Cancel",
+      "removeConfirm": "Remove card",
+      "cardRemoved": "Card removed."
     }
   }
 }

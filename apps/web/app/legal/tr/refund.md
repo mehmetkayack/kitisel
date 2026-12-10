@@ -1,6 +1,6 @@
 # İptal, İade ve Teslimat Politikası
 
-Son güncelleme: 21 Ekim 2026
+Son güncelleme: 10 Aralık 2026
 
 Bu politika, {{companyName}} tarafından sunulan Kitisel aboneliklerinin teslimatını, iptalini ve iadesini anlatır.
 
@@ -11,12 +11,13 @@ Kitisel fiziksel bir ürün değil, internet üzerinden sunulan bir yazılım hi
 ## Abonelik ve yenileme
 
 - Paketler aylık veya yıllık dönemler hâlinde sunulur. Kartla veya havale/EFT ile ödersiniz; her ödeme bir dönemi açar.
-- Otomatik tahsilat yapılmaz. Dönem bitmeden 3 gün önce size yenileme hatırlatması göndeririz; yenilemek isterseniz panelden "Paket ve ödeme" sayfasında ödeme yaparsınız ve yeni dönem mevcut dönemin sonundan başlar.
+- Kartla ödemede otomatik yenilemeyi seçerseniz paket her dönem sonunda kayıtlı kartınızdan tahsil edilerek yenilenir; tahsilattan 3 gün önce tutarı ve tarihi e-postayla bildiririz. Çekim alınamazsa 7 gün içinde yeniden deneriz, bu sürede paketiniz açık kalır.
+- Otomatik yenileme seçmediyseniz ya da havale/EFT ile ödediyseniz otomatik tahsilat yapılmaz. Dönem bitmeden 3 gün önce yenileme hatırlatması göndeririz; yenilemek isterseniz panelden "Paket ve ödeme" sayfasında ödeme yaparsınız ve yeni dönem mevcut dönemin sonundan başlar.
 - Dönem sürerken başka pakete geçmek için {{email}} adresine yazın.
 
 ## İptal
 
-Otomatik yenileme olmadığı için iptal etmeniz gerekmez: yenileme ödemesi yapmazsanız paketiniz ödenmiş dönemin sonunda kendiliğinden biter. O tarihe kadar hizmeti kullanmaya devam edersiniz; sonrasında hesabınız ve verileriniz silinmez, haklarınız deneme düzeyine döner.
+Otomatik yenilemeyi panelde "Paket ve ödeme" sayfasından tek tıkla kapatırsınız; kayıtlı kartınızı da aynı yerden silebilirsiniz (kart PayTR'den de silinir). Otomatik yenileme kapalıysa iptal etmeniz gerekmez: yenileme ödemesi yapmazsanız paketiniz ödenmiş dönemin sonunda kendiliğinden biter. O tarihe kadar hizmeti kullanmaya devam edersiniz; sonrasında hesabınız ve verileriniz silinmez, haklarınız deneme düzeyine döner.
 
 ## İade
 

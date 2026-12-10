@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { paytrCallbackHash } from '@upvine/billing';
-import { membershipsRepository, organizationsRepository, usersRepository } from '@upvine/db';
+import { billingCardsRepository, membershipsRepository, organizationsRepository, usersRepository } from '@upvine/db';
 import type { AdminBillingOrder, AuthResponse, BillingOverview, CheckoutResponse, Page } from '@upvine/shared';
 import { createTestContext } from './helpers';
 
@@ -294,5 +294,121 @@ describe('havale / EFT', () => {
     const { order } = (await api().post('/api/v1/billing/checkout').set(auth(a.token)).send({ ...billingInfo, plan: 'growth', interval: 'monthly', method: 'bank_transfer', transferCurrency: 'USD' }).expect(201)).body as CheckoutResponse;
     await api().get(`/api/v1/billing/orders/${order.id}`).set(auth(b.token)).expect(404);
     await api().post(`/api/v1/billing/orders/${order.id}/cancel`).set(auth(b.token)).expect(404);
+  });
+});
+
+describe('kartla abonelik (kayıtlı kart, otomatik yenileme)', () => {
+  const rec = createTestContext({ ...PAYTR, PAYTR_RECURRING: 'true', ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'), BILLING_VAT_RATE: '20' });
+  const rapi = () => request(rec.app);
+  let cards: { ctoken: string; last_4: string; c_bank: string; schema: string; month: string; year: string }[] = [];
+  let deleted: string[] = [];
+  const recFetch = (async (url: string | URL | Request, init?: RequestInit) => {
+    const u = String(url);
+    if (u === 'https://www.paytr.com/odeme/capi/list') return new Response(JSON.stringify(cards));
+    if (u === 'https://www.paytr.com/odeme/capi/delete') {
+      deleted.push(new URLSearchParams(init?.body as URLSearchParams).get('ctoken')!);
+      return new Response(JSON.stringify({ status: 'success' }));
+    }
+    return fakeFetch(url, init);
+  }) as typeof fetch;
+  afterAll(() => rec.close());
+  beforeEach(() => {
+    cards = [];
+    deleted = [];
+    rec.setFetch(recFetch);
+  });
+
+  async function recSignup() {
+    const res = await rapi().post('/api/v1/auth/signup').send({ email: 'abone@example.com', name: 'Abone', password: 'long-enough-password' }).expect(201);
+    const body = res.body as AuthResponse;
+    const [m] = await membershipsRepository.listForUser(body.user.id);
+    return { token: body.accessToken, orgId: m!.organizationId };
+  }
+  const recCallback = (reference: string, extra: Record<string, string> = {}) =>
+    rapi()
+      .post('/api/v1/billing/paytr/callback')
+      .type('form')
+      .send({ merchant_oid: reference, status: 'success', total_amount: '9480', hash: paytrCallbackHash(paytrCfg, { merchantOid: reference, status: 'success', totalAmount: '9480' }), currency: 'USD', test_mode: '1', ...extra });
+  const checkout = (token: string, autoRenew: boolean) =>
+    rapi().post('/api/v1/billing/checkout').set(auth(token)).send({ ...billingInfo, plan: 'growth', interval: 'monthly', method: 'card', autoRenew }).expect(201);
+
+  it('otomatik yenileme seçilince Direkt API formu döner; bildirimdeki utoken ile kart şifreli saklanır, abonelik açılır', async () => {
+    const { token, orgId } = await recSignup();
+    const before = (await rapi().get('/api/v1/billing').set(auth(token))).body as BillingOverview;
+    expect(before.subscription).toMatchObject({ available: true, autoRenew: false, card: null });
+
+    const { order, iframeUrl, directForm } = (await checkout(token, true)).body as CheckoutResponse;
+    expect(iframeUrl).toBeNull();
+    expect(directForm?.action).toBe('https://www.paytr.com/odeme');
+    expect(directForm?.fields).toMatchObject({ merchant_oid: order.reference, store_card: '1', payment_amount: '94.80', user_ip: '85.1.2.3' });
+    expect(directForm?.fields.utoken).toBeUndefined();
+    expect(JSON.stringify(directForm)).not.toContain('test-key');
+    expect(JSON.stringify(directForm)).not.toContain('test-salt');
+    // Kart bilgisi bizim sunucumuza gelmez: iframe token'ı da istenmez
+    expect(tokenRequests).toHaveLength(0);
+
+    cards = [{ ctoken: 'C-1', last_4: '4358', c_bank: 'Akbank', schema: 'VISA', month: '12', year: '30' }];
+    await recCallback(order.reference, { utoken: 'U-1' }).expect(200).expect('OK');
+    const after = (await rapi().get('/api/v1/billing').set(auth(token))).body as BillingOverview;
+    expect(after.plan).toBe('growth');
+    expect(after.subscription).toMatchObject({ autoRenew: true, card: { last4: '4358', bank: 'Akbank', schema: 'VISA' }, nextChargeAt: after.currentPeriodEnd, nextChargeCents: 9480, graceUntil: null });
+    // Token'lar veritabanında açık metin değil
+    const saved = await billingCardsRepository.findForOrg(orgId);
+    expect(saved?.userIp).toBe('85.1.2.3');
+    expect(saved?.ciphertext.toString()).not.toContain('U-1');
+    // Tarayıcıya hiçbir token dönmez
+    expect(JSON.stringify(after)).not.toContain('C-1');
+
+    // Kart değişimi: yeni ödemede aynı utoken formda gider, yeni kart saklanır, eski kart PayTR'den silinir
+    const renew = (await checkout(token, true)).body as CheckoutResponse;
+    expect(renew.directForm?.fields.utoken).toBe('U-1');
+    cards = [...cards, { ctoken: 'C-2', last_4: '5403', c_bank: 'Garanti', schema: 'MASTERCARD', month: '01', year: '31' }];
+    await recCallback(renew.order.reference, { utoken: 'U-1' }).expect(200);
+    const changed = (await rapi().get('/api/v1/billing').set(auth(token))).body as BillingOverview;
+    expect(changed.subscription.card?.last4).toBe('5403');
+    expect(deleted).toEqual(['C-1']);
+  });
+
+  it('otomatik yenileme kapatılır/açılır; kart kaldırılınca PayTR\'den silinir ve yenileme kapanır', async () => {
+    const { token } = await recSignup();
+    const { order } = (await checkout(token, true)).body as CheckoutResponse;
+    cards = [{ ctoken: 'C-1', last_4: '4358', c_bank: 'Akbank', schema: 'VISA', month: '12', year: '30' }];
+    await recCallback(order.reference, { utoken: 'U-1' }).expect(200);
+
+    const off = (await rapi().put('/api/v1/billing/auto-renew').set(auth(token)).send({ enabled: false }).expect(200)).body as BillingOverview['subscription'];
+    expect(off).toMatchObject({ autoRenew: false, nextChargeAt: null, card: { last4: '4358' } });
+    // Paket ödenmiş dönemin sonuna kadar açık
+    expect(((await rapi().get('/api/v1/billing').set(auth(token))).body as BillingOverview).plan).toBe('growth');
+    const on = (await rapi().put('/api/v1/billing/auto-renew').set(auth(token)).send({ enabled: true }).expect(200)).body as BillingOverview['subscription'];
+    expect(on.autoRenew).toBe(true);
+
+    const removed = (await rapi().delete('/api/v1/billing/card').set(auth(token)).expect(200)).body as BillingOverview['subscription'];
+    expect(removed).toMatchObject({ autoRenew: false, card: null });
+    expect(deleted).toEqual(['C-1']);
+    // Kartsız açılamaz
+    await rapi().put('/api/v1/billing/auto-renew').set(auth(token)).send({ enabled: true }).expect(409);
+    await rapi().delete('/api/v1/billing/card').set(auth(token)).expect(404);
+  });
+
+  it('otomatik yenileme seçilmezse tek seferlik iFrame ödemesi; kart saklanmaz', async () => {
+    const { token, orgId } = await recSignup();
+    const { order, iframeUrl, directForm } = (await checkout(token, false)).body as CheckoutResponse;
+    expect(iframeUrl).toBe('https://www.paytr.com/odeme/guvenli/tok123');
+    expect(directForm).toBeNull();
+    await recCallback(order.reference, { utoken: 'U-9' }).expect(200);
+    expect(await billingCardsRepository.findForOrg(orgId)).toBeNull();
+    const overview = (await rapi().get('/api/v1/billing').set(auth(token))).body as BillingOverview;
+    expect(overview).toMatchObject({ plan: 'growth', subscription: { autoRenew: false, card: null } });
+    // Deneme/kartsız hesapta açılamaz
+    await rapi().put('/api/v1/billing/auto-renew').set(auth(token)).send({ enabled: true }).expect(409);
+  });
+
+  it('PAYTR_RECURRING kapalıyken abonelik sunulmaz, autoRenew isteği iFrame\'e düşer', async () => {
+    const { token } = await signup();
+    const body = (await api().get('/api/v1/billing').set(auth(token))).body as BillingOverview;
+    expect(body.subscription.available).toBe(false);
+    const res = (await api().post('/api/v1/billing/checkout').set(auth(token)).send({ ...billingInfo, plan: 'growth', interval: 'monthly', method: 'card', autoRenew: true }).expect(201)).body as CheckoutResponse;
+    expect(res.directForm).toBeNull();
+    expect(res.iframeUrl).toContain('tok123');
   });
 });

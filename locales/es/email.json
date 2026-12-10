@@ -67,6 +67,24 @@
     "button": "Renovar mi plan",
     "ignore": "Recibes este correo porque tu plan de Kitisel está a punto de vencer."
   },
+  "autoRenewNotice": {
+    "subject": "Tu suscripción Kitisel {{plan}} se renueva el {{date}}",
+    "preview": "Se cobrarán {{amount}} en tu tarjeta guardada.",
+    "heading": "Tu suscripción se renovará",
+    "body": "Tu suscripción {{plan}} se renueva automáticamente el {{date}} y se cobrarán {{amount}} en tu tarjeta guardada. No tienes que hacer nada.",
+    "expires": "En los pagos con tarjeta en TRY, el importe se convierte al tipo de venta del Banco Central de Turquía del día del cobro. Puedes desactivar la renovación automática en la página de pago; tu plan sigue activo hasta el final del periodo pagado.",
+    "button": "Gestionar suscripción",
+    "ignore": "Recibes este correo porque tu suscripción de Kitisel se renueva automáticamente."
+  },
+  "paymentFailed": {
+    "subject": "No pudimos cobrar tu pago: Kitisel {{plan}}",
+    "preview": "Tu plan sigue activo hasta el {{until}}; lo intentaremos de nuevo.",
+    "heading": "No pudimos cobrar tu pago",
+    "body": "No se pudo cobrar el pago de renovación de tu suscripción {{plan}} en tu tarjeta guardada. Lo intentaremos de nuevo en los próximos días; tu plan sigue activo hasta el {{until}}.",
+    "expires": "Para cambiar de tarjeta, paga con una tarjeta nueva en la página de pago: la nueva tarjeta se guarda y tu plan se renueva al instante. Si no se puede cobrar, no se borra ningún dato; tus límites vuelven al nivel de prueba.",
+    "button": "Abrir la página de pago",
+    "ignore": "Recibes este correo porque no se pudo cobrar el pago de tu suscripción de Kitisel."
+  },
   "bankTransferOrder": {
     "subject": "Nuevo pedido por transferencia: {{reference}}",
     "preview": "{{org}} creó un pedido por transferencia de {{amount}}.",

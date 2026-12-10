@@ -67,6 +67,24 @@
     "button": "Renouveler mon forfait",
     "ignore": "Vous recevez cet e-mail car votre forfait Kitisel arrive bientôt à échéance."
   },
+  "autoRenewNotice": {
+    "subject": "Votre abonnement Kitisel {{plan}} sera renouvelé le {{date}}",
+    "preview": "{{amount}} seront débités sur votre carte enregistrée.",
+    "heading": "Votre abonnement sera renouvelé",
+    "body": "Votre abonnement {{plan}} sera renouvelé automatiquement le {{date}} et {{amount}} seront débités sur votre carte enregistrée. Vous n’avez rien à faire.",
+    "expires": "Pour les paiements par carte en TRY, le montant est converti au cours vendeur de la Banque centrale de Turquie du jour du débit. Vous pouvez désactiver le renouvellement automatique sur la page de paiement ; votre forfait reste actif jusqu’à la fin de la période payée.",
+    "button": "Gérer l’abonnement",
+    "ignore": "Vous recevez cet e-mail car votre abonnement Kitisel se renouvelle automatiquement."
+  },
+  "paymentFailed": {
+    "subject": "Paiement refusé : Kitisel {{plan}}",
+    "preview": "Votre forfait reste actif jusqu’au {{until}} ; nous réessaierons.",
+    "heading": "Votre paiement n’a pas abouti",
+    "body": "Le paiement de renouvellement de votre abonnement {{plan}} n’a pas pu être débité sur votre carte enregistrée. Nous réessaierons dans les prochains jours ; votre forfait reste actif jusqu’au {{until}}.",
+    "expires": "Pour changer de carte, payez avec une nouvelle carte sur la page de paiement : la nouvelle carte est enregistrée et votre forfait est renouvelé immédiatement. Si le paiement n’aboutit pas, aucune donnée n’est supprimée ; vos limites reviennent au niveau de l’essai.",
+    "button": "Ouvrir la page de paiement",
+    "ignore": "Vous recevez cet e-mail car le paiement de votre abonnement Kitisel n’a pas abouti."
+  },
   "bankTransferOrder": {
     "subject": "Nouvelle commande par virement : {{reference}}",
     "preview": "{{org}} a créé une commande par virement de {{amount}}.",

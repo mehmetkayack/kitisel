@@ -1,6 +1,6 @@
 # Ön Bilgilendirme Formu
 
-Son güncelleme: 23 Ekim 2026
+Son güncelleme: 10 Aralık 2026
 
 Bu form, Mesafeli Sözleşmeler Yönetmeliği'nin 5. maddesi uyarınca, sözleşme kurulmadan önce Alıcı'yı bilgilendirmek amacıyla hazırlanmıştır.
 
@@ -18,7 +18,7 @@ Kitisel; sitenizi analiz eden, konu öneren, yapay zekâ ile blog yazıları ür
 
 ## Toplam fiyat
 
-Seçtiğiniz paket ve ödeme sıklığına göre vergiler dahil toplam tutar, ödeme sayfasında onayınızdan önce gösterilir. Fiyatlar ABD doları (USD) cinsindendir. Her ödeme seçilen dönemi (bir ay veya bir yıl) kapsar; yenileme sizin onayınızla yapılır ve otomatik tahsilat yoktur. Fiyat değişikliği olursa yenilemeden önce bildirilir.
+Seçtiğiniz paket ve ödeme sıklığına göre vergiler dahil toplam tutar, ödeme sayfasında onayınızdan önce gösterilir. Fiyatlar ABD doları (USD) cinsindendir. Her ödeme seçilen dönemi (bir ay veya bir yıl) kapsar. Kartla ödemede otomatik yenilemeyi seçerseniz dönem sonunda kayıtlı kartınızdan aynı paketin o günkü fiyatı tahsil edilir; seçmezseniz ve havale/EFT'de otomatik tahsilat yoktur. Fiyat değişikliği olursa yenilemeden önce bildirilir.
 
 ## Ödeme ve ifa
 
@@ -26,7 +26,7 @@ Seçtiğiniz paket ve ödeme sıklığına göre vergiler dahil toplam tutar, ö
 
 ## Sözleşme süresi ve feshi
 
-Paketler aylık veya yıllık dönemler hâlinde satılır ve dönem sonunda otomatik yenilenmez. Dönem bitmeden size yenileme hatırlatması göndeririz; yenilemezseniz ek ücret alınmaz ve hizmet ödenmiş dönemin sonuna kadar sürer.
+Paketler aylık veya yıllık dönemler hâlinde satılır. Kartla ödemede otomatik yenilemeyi seçtiyseniz kartınız PayTR tarafından saklanır ve paket her dönem sonunda kartınızdan tahsil edilerek yenilenir; tahsilattan en az 3 gün önce tutarı ve tarihi size bildiririz. Tahsilat alınamazsa 7 gün içinde yeniden deneriz, bu sürede hizmet açık kalır. Otomatik yenilemeyi ve kayıtlı kartınızı panelden dilediğiniz an kapatabilirsiniz; hizmet ödenmiş dönemin sonuna kadar sürer. Otomatik yenileme seçilmemişse dönem bitmeden size yenileme hatırlatması göndeririz; yenilemezseniz ek ücret alınmaz.
 
 ## Cayma hakkı
 

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 21 October 2026
+Last updated: 10 December 2026
 
 This policy explains which data we process when you use Kitisel ({{site}}), why, who we share it with and what your rights are. Kitisel is provided by {{companyName}}. Users in Türkiye can find additional information in the [KVKK Privacy Notice](/legal/kvkk).
 
@@ -12,7 +12,7 @@ This policy explains which data we process when you use Kitisel ({{site}}), why,
 - **Search Console data:** once connected, your site's Google search performance (queries, pages, clicks, impressions, position).
 - **Usage and security logs:** sign-in times, IP address, browser details, important actions (for example adding a site connection), error logs.
 - **Free analysis:** the site address you enter and, if you choose, your email address. To prevent abuse we store an irreversible hash of your IP address, not the address itself.
-- **Payments:** your billing details (name or company name, address, country, phone, tax or ID number, tax office) and payment records (plan, amount, date, order number). Card details are processed directly by the payment institution PayTR; we never see or store your card number. For bank transfers, we use the sender details shown on our bank statement to match your payment.
+- **Payments:** your billing details (name or company name, address, country, phone, tax or ID number, tax office) and payment records (plan, amount, date, order number). Card details are processed directly by the payment institution PayTR; we never store your card number. If you choose automatic renewal, PayTR stores your card; we keep only the card key issued by PayTR (encrypted), the card's last 4 digits, bank and expiry date, and your IP address at the time of payment. Removing the card in the app deletes this data. For bank transfers, we use the sender details shown on our bank statement to match your payment.
 
 ## Why we process data
 

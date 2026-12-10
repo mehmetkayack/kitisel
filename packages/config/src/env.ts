@@ -103,6 +103,11 @@ export const envSchema = z.object({
    * USD: mağaza hesabında USD tanımlıysa (PayTR kurumsal ekibi açar); yoksa token isteği "USD ... uye isyeri hesabi yok" ile reddedilir.
    */
   PAYTR_CURRENCY: z.enum(['TL', 'USD']).default('TL'),
+  /**
+   * Kartla abonelik: Direkt API ile kart saklanır, dönem sonunda kayıtlı karttan otomatik çekilir. Mağaza hesabında
+   * Direkt API, Non-3D ve tekrarlayan ödeme izinleri PayTR onayıyla açık olmalı. Kapalıyken kart = tek seferlik iFrame.
+   */
+  PAYTR_RECURRING: bool.default(false),
   /** KDV oranı (%): sadece fatura ülkesi Türkiye olan siparişlere eklenir; yurt dışı 0 (hizmet ihracatı) */
   BILLING_VAT_RATE: z.coerce.number().min(0).max(100).default(20),
   /** Havale/EFT: en az bir IBAN doluysa ödeme sayfasında seçenek olarak çıkar. TL hesabına TCMB döviz satış kuruyla. */

@@ -39,6 +39,17 @@ export class Organization extends Model<
   declare taxOffice: CreationOptional<string | null>;
   /** Yenileme hatırlatması bu dönem sonu için gönderildi */
   declare renewalRemindedFor: CreationOptional<Date | null>;
+  /** Kayıtlı karttan dönem sonunda otomatik yenileme (kartla abonelik) */
+  declare autoRenew: CreationOptional<boolean>;
+  /** Son ödenen dönemin tipi: yenileme aynı tiple yapılır */
+  declare billingInterval: CreationOptional<'monthly' | 'yearly' | null>;
+  /** Otomatik çekim başarısız: bu tarihe kadar paket açık kalır, yeniden denenir */
+  declare graceUntil: CreationOptional<Date | null>;
+  /** Bu dönem sonu için yapılan otomatik çekim denemesi */
+  declare renewalAttempts: CreationOptional<number>;
+  declare nextRenewalAttemptAt: CreationOptional<Date | null>;
+  /** "Ödeme alınamadı" e-postası bu dönem sonu için gönderildi */
+  declare renewalFailureNotifiedFor: CreationOptional<Date | null>;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
   declare deletedAt: Date | null;
@@ -70,6 +81,12 @@ export class Organization extends Model<
         billingPhone: { type: DataTypes.STRING(20), allowNull: true },
         taxOffice: { type: DataTypes.STRING(120), allowNull: true },
         renewalRemindedFor: { type: DataTypes.DATE, allowNull: true },
+        autoRenew: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+        billingInterval: { type: DataTypes.ENUM('monthly', 'yearly'), allowNull: true },
+        graceUntil: { type: DataTypes.DATE, allowNull: true },
+        renewalAttempts: { type: DataTypes.TINYINT.UNSIGNED, allowNull: false, defaultValue: 0 },
+        nextRenewalAttemptAt: { type: DataTypes.DATE, allowNull: true },
+        renewalFailureNotifiedFor: { type: DataTypes.DATE, allowNull: true },
         createdAt: DataTypes.DATE,
         updatedAt: DataTypes.DATE,
         deletedAt: DataTypes.DATE,

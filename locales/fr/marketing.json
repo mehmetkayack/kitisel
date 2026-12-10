@@ -141,7 +141,7 @@
     "billedYearly": "Facturé {{value}} par an",
     "popular": "Le plus choisi",
     "start": "Essai gratuit de 7 jours",
-    "policy": "Aucun prélèvement automatique, vous renouvelez chaque période vous-même ; remboursement intégral sous 14 jours après le premier paiement, sans justification.",
+    "policy": "Par carte, vous choisissez le renouvellement automatique et le désactivez en un clic ; par virement ou paiement unique, vous renouvelez chaque période vous-même. Remboursement intégral sous 14 jours après le premier paiement, sans justification.",
     "plans": {
       "starter": {
         "name": "Starter",
@@ -164,12 +164,13 @@
       "languages": "{{value}} langues de contenu",
       "allLanguages": "Toutes les langues de contenu",
       "team": "{{value}} membres d’équipe",
-      "aiVisibility": "Suivi de la visibilité IA"
+      "aiVisibility": "Suivi de la visibilité IA",
+      "covers": "Image de couverture pour chaque article"
     },
     "policyLink": "Politique de résiliation et de remboursement",
     "exVat": "HT",
     "homeTitle": "Une fraction du prix d’une agence.",
-    "homeBody": "7 jours d’essai · Remboursement sous 14 jours · Aucun prélèvement automatique"
+    "homeBody": "7 jours d’essai · Remboursement sous 14 jours · Résiliable à tout moment"
   },
   "faq": {
     "eyebrow": "Questions fréquentes",
@@ -184,7 +185,7 @@
     },
     "q3": {
       "q": "Des articles peuvent-ils être publiés sans ma validation ?",
-      "a": "Pas par défaut. En mode validation, chaque article vous est d’abord soumis ; vous pouvez le modifier, le faire réécrire ou le refuser. Si vous le souhaitez, activez la publication automatique des articles qui atteignent le seuil de qualité."
+      "a": "Non. Chaque article vous est d’abord soumis ; vous pouvez le modifier, le faire réécrire ou le refuser. Rien de ce que vous n’avez pas validé n’est envoyé sur votre site."
     },
     "q4": {
       "q": "Que contient l’analyse gratuite ?",
@@ -196,7 +197,7 @@
     },
     "q6": {
       "q": "Comment fonctionnent la résiliation et le remboursement ?",
-      "a": "Résiliez votre abonnement depuis le tableau de bord à tout moment. Vous êtes intégralement remboursé dans les 14 jours suivant le premier paiement."
+      "a": "Désactivez le renouvellement automatique depuis le tableau de bord à tout moment ; votre forfait reste actif jusqu’à la fin de la période payée. Vous êtes intégralement remboursé dans les 14 jours suivant le premier paiement."
     }
   },
   "final": {

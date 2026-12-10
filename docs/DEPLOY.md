@@ -90,6 +90,9 @@ Dış servis panellerinde canlı alan adını ekleyin:
 - **PayTR** (kartla ödeme): Mağaza Paneli → Destek & Kurulum → Entegrasyon Bilgileri'nden `PAYTR_MERCHANT_ID/KEY/SALT`;
   Destek & Kurulum → Ayarlar → Bildirim URL'i: `https://<alan-adı>/api/v1/billing/paytr/callback`. Test için
   `PAYTR_TEST_MODE=true` (PayTR test kartları), canlı satışta `false`. USD tahsilat için PayTR kurumsal ekibiyle görüşün.
+  **Kartla abonelik** (kayıtlı karttan otomatik yenileme): mağazada Direkt API, Non-3D ve tekrarlayan ödeme izni
+  PayTR onayıyla açık olmalı; `.env.production`'da `PAYTR_RECURRING=true` ve `ENCRYPTION_KEY` dolu olmalı (kart anahtarı
+  bununla şifrelenir; anahtar değişirse kayıtlı kartlar okunamaz). Kapalıyken ödeme sayfası sadece tek seferlik iFrame sunar.
 - **Havale/EFT**: `BANK_ACCOUNT_HOLDER`, `BANK_NAME` ve en az bir IBAN (`BANK_IBAN_USD`, `BANK_IBAN_TRY`). Siparişler
   admin → Ödemeler'de; ödeme hesaba geçince "Ödeme alındı" ile onaylayın.
 

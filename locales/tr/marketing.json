@@ -141,7 +141,7 @@
     "billedYearly": "Yıllık {{value}} olarak faturalanır",
     "popular": "En popüler",
     "start": "7 gün ücretsiz dene",
-    "policy": "Otomatik çekim yok, her dönemi siz yenilersiniz; ilk ödemeden sonraki 14 gün içinde koşulsuz iade.",
+    "policy": "Kartla ödemede otomatik yenilemeyi siz seçersiniz ve panelden tek tıkla kapatırsınız; havale ve tek seferlik ödemede her dönemi siz yenilersiniz. İlk ödemeden sonraki 14 gün içinde koşulsuz iade.",
     "plans": {
       "starter": {
         "name": "Starter",
@@ -164,12 +164,13 @@
       "languages": "{{value}} içerik dili",
       "allLanguages": "Tüm içerik dilleri",
       "team": "{{value}} ekip üyesi",
-      "aiVisibility": "Yapay zekâ görünürlük takibi"
+      "aiVisibility": "Yapay zekâ görünürlük takibi",
+      "covers": "Her yazıya kapak görseli"
     },
     "policyLink": "İptal ve iade politikası",
     "exVat": "+KDV",
     "homeTitle": "Bir ajansın küçük bir kısmı fiyatına.",
-    "homeBody": "7 gün deneme · 14 gün koşulsuz iade · Otomatik çekim yok"
+    "homeBody": "7 gün deneme · 14 gün koşulsuz iade · İstediğiniz an iptal"
   },
   "faq": {
     "eyebrow": "Sık sorulanlar",
@@ -184,7 +185,7 @@
     },
     "q3": {
       "q": "Yazılar ben onaylamadan yayınlanır mı?",
-      "a": "Varsayılan olarak hayır. Onay modunda her yazı önce size gelir; düzenleyebilir, yeniden yazdırabilir ya da reddedebilirsiniz. İsterseniz kalite eşiğini geçen yazıların otomatik yayınlanmasını açabilirsiniz."
+      "a": "Hayır. Her yazı önce size gelir; düzenleyebilir, yeniden yazdırabilir ya da reddedebilirsiniz. Onaylamadığınız hiçbir yazı sitenize gönderilmez."
     },
     "q4": {
       "q": "Ücretsiz analizde ne var?",
@@ -196,7 +197,7 @@
     },
     "q6": {
       "q": "İptal ve iade nasıl işliyor?",
-      "a": "Aboneliğinizi panelden istediğiniz an iptal edebilirsiniz. İlk ödemeden sonraki 14 gün içinde koşulsuz iade yapılır."
+      "a": "Otomatik yenilemeyi panelden istediğiniz an kapatabilirsiniz; paketiniz ödediğiniz dönemin sonuna kadar açık kalır. İlk ödemeden sonraki 14 gün içinde koşulsuz iade yapılır."
     }
   },
   "final": {

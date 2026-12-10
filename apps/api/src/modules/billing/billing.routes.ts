@@ -1,8 +1,8 @@
 import express, { Router } from 'express';
 import type { Request } from 'express';
 import { z } from 'zod';
-import { checkoutSchema } from '@upvine/shared';
-import type { CheckoutInput } from '@upvine/shared';
+import { autoRenewSchema, checkoutSchema } from '@upvine/shared';
+import type { AutoRenewInput, CheckoutInput } from '@upvine/shared';
 import type { AppDeps } from '../../deps';
 import { AppError } from '../../lib/errors';
 import { requireAuth } from '../../middleware/auth';
@@ -51,6 +51,13 @@ export function billingRoutes(deps: AppDeps, service: BillingService): Router {
   });
   r.post('/orders/:id/cancel', async (req, res) => {
     res.json(await service.cancelTransfer(await context(req), id(req)));
+  });
+  // Kartla abonelik: otomatik yenilemeyi aç/kapat, kayıtlı kartı kaldır
+  r.put('/auto-renew', validateBody(autoRenewSchema), async (req, res) => {
+    res.json(await service.setAutoRenew(await context(req), req.body as AutoRenewInput));
+  });
+  r.delete('/card', async (req, res) => {
+    res.json(await service.removeCard(await context(req)));
   });
   return r;
 }

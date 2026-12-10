@@ -1,6 +1,6 @@
 # Gizlilik Politikası
 
-Son güncelleme: 21 Ekim 2026
+Son güncelleme: 10 Aralık 2026
 
 Bu politika, Kitisel hizmetini ({{site}}) kullanırken hangi verilerinizi neden işlediğimizi, kimlerle paylaştığımızı ve haklarınızı anlatır. Kitisel, {{companyName}} tarafından sunulur. Türkiye'deki kullanıcılar için ayrıntılı bilgilendirme [KVKK Aydınlatma Metni](/legal/kvkk) sayfasındadır.
 
@@ -12,7 +12,7 @@ Bu politika, Kitisel hizmetini ({{site}}) kullanırken hangi verilerinizi neden 
 - **Search Console verileri:** bağladığınızda sitenizin Google arama performansı (sorgular, sayfalar, tıklama, gösterim, sıra).
 - **Kullanım ve güvenlik kayıtları:** giriş zamanları, IP adresi, tarayıcı bilgisi, yaptığınız önemli işlemler (ör. site bağlantısı ekleme), hata kayıtları.
 - **Ücretsiz analiz:** girdiğiniz site adresi ve isterseniz e-posta adresiniz. Kötüye kullanımı önlemek için IP adresinizi ham hâliyle değil, geri döndürülemez bir özetle saklarız.
-- **Ödeme:** fatura bilgileriniz (ad veya unvan, adres, ülke, telefon, vergi veya kimlik numarası, vergi dairesi) ve ödeme kayıtlarınız (paket, tutar, tarih, sipariş numarası). Kart bilgileriniz doğrudan ödeme kuruluşu PayTR tarafından işlenir; kart numaranızı biz görmeyiz ve saklamayız. Havale/EFT'de banka hesap hareketimizde görünen gönderen bilgilerini ödemeyi eşleştirmek için kullanırız.
+- **Ödeme:** fatura bilgileriniz (ad veya unvan, adres, ülke, telefon, vergi veya kimlik numarası, vergi dairesi) ve ödeme kayıtlarınız (paket, tutar, tarih, sipariş numarası). Kart bilgileriniz doğrudan ödeme kuruluşu PayTR tarafından işlenir; kart numaranızı saklamayız. Otomatik yenilemeyi seçerseniz kartınızı PayTR saklar; biz yalnızca PayTR'nin verdiği kart anahtarını (şifreli), kartın son 4 hanesini, bankasını, son kullanma tarihini ve ödeme sırasındaki IP adresinizi tutarız. Kartı panelden sildiğinizde bu bilgiler silinir. Havale/EFT'de banka hesap hareketimizde görünen gönderen bilgilerini ödemeyi eşleştirmek için kullanırız.
 
 ## Verileri neden işliyoruz
 

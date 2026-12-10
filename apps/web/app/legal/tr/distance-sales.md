@@ -1,6 +1,6 @@
 # Mesafeli Satış Sözleşmesi
 
-Son güncelleme: 23 Ekim 2026
+Son güncelleme: 10 Aralık 2026
 
 ## 1. Taraflar
 
@@ -24,7 +24,7 @@ Hizmetin kapsamı (aylık yazı hakkı, site sayısı, yenileme önerisi, anahta
 
 ## 4. Ödeme
 
-Ödeme, PayTR (PayTR Ödeme ve Elektronik Para Kuruluşu A.Ş.) altyapısı üzerinden kredi kartı veya banka kartıyla ya da ödeme sayfasında gösterilen Satıcı banka hesabına havale/EFT ile yapılır. Satıcı kart bilgilerini görmez ve saklamaz. Her ödeme, seçilen dönem (bir ay veya bir yıl) için hizmeti açar; otomatik tahsilat yapılmaz. Satıcı, dönem bitmeden önce Alıcı'ya yenileme hatırlatması gönderir; Alıcı yenilemezse sonraki dönem için ücret alınmaz. Havale/EFT'de TL hesabına yapılan ödemenin tutarı, sipariş anındaki Türkiye Cumhuriyet Merkez Bankası döviz satış kuruyla hesaplanıp ödeme sayfasında gösterilir.
+Ödeme, PayTR (PayTR Ödeme ve Elektronik Para Kuruluşu A.Ş.) altyapısı üzerinden kredi kartı veya banka kartıyla ya da ödeme sayfasında gösterilen Satıcı banka hesabına havale/EFT ile yapılır. Kart numarası Satıcı'nın sunucularına iletilmez; kart bilgileri PayTR tarafından işlenir. Her ödeme, seçilen dönem (bir ay veya bir yıl) için hizmeti açar. Alıcı kartla ödemede **otomatik yenilemeyi** seçerse kartı PayTR tarafından saklanır (Satıcı'da yalnızca PayTR'nin verdiği şifreli kart anahtarı ile kartın son 4 hanesi, bankası ve son kullanma tarihi tutulur) ve her dönemin sonunda aynı paket ve ödeme sıklığı için o günkü fiyat bu karttan tahsil edilir; Satıcı tahsilattan en az 3 gün önce Alıcı'ya tutarı ve tarihi bildirir. Tahsilat başarısız olursa 7 gün içinde en fazla dört kez yeniden denenir, bu sürede hizmet açık kalır; yine alınamazsa paket sona erer. Alıcı otomatik yenilemeyi ve kayıtlı kartı panelden dilediği an, gerekçe göstermeden kapatabilir; kapatma ödenmiş dönemi etkilemez. Otomatik yenileme seçilmeyen ödemelerde ve havale/EFT'de otomatik tahsilat yapılmaz; Satıcı dönem bitmeden yenileme hatırlatması gönderir, Alıcı yenilemezse sonraki dönem için ücret alınmaz. Havale/EFT'de TL hesabına yapılan ödemenin tutarı, sipariş anındaki Türkiye Cumhuriyet Merkez Bankası döviz satış kuruyla hesaplanıp ödeme sayfasında gösterilir.
 
 ## 5. Teslimat (ifa)
 

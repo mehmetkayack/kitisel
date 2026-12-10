@@ -141,7 +141,7 @@
     "billedYearly": "Se factura {{value}} al año",
     "popular": "El más elegido",
     "start": "Prueba 7 días gratis",
-    "policy": "Sin cargos automáticos, tú renuevas cada periodo; reembolso completo en los 14 días siguientes al primer pago, sin preguntas.",
+    "policy": "Con tarjeta eliges la renovación automática y la desactivas con un clic; con transferencia o pago único renuevas cada periodo tú mismo. Reembolso completo en los 14 días siguientes al primer pago, sin preguntas.",
     "plans": {
       "starter": {
         "name": "Starter",
@@ -164,12 +164,13 @@
       "languages": "{{value}} idiomas de contenido",
       "allLanguages": "Todos los idiomas de contenido",
       "team": "{{value}} miembros del equipo",
-      "aiVisibility": "Seguimiento de visibilidad en IA"
+      "aiVisibility": "Seguimiento de visibilidad en IA",
+      "covers": "Imagen de portada para cada artículo"
     },
     "policyLink": "Política de cancelación y reembolso",
     "exVat": "+ IVA",
     "homeTitle": "Una fracción de lo que cuesta una agencia.",
-    "homeBody": "7 días de prueba · Reembolso en 14 días · Sin cargos automáticos"
+    "homeBody": "7 días de prueba · Reembolso en 14 días · Cancela cuando quieras"
   },
   "faq": {
     "eyebrow": "Preguntas frecuentes",
@@ -184,7 +185,7 @@
     },
     "q3": {
       "q": "¿Se publican artículos sin mi aprobación?",
-      "a": "Por defecto, no. En el modo de aprobación cada artículo te llega primero; puedes editarlo, reescribirlo o rechazarlo. Si quieres, activa la publicación automática de los que superen el umbral de calidad."
+      "a": "No. Cada artículo te llega primero; puedes editarlo, reescribirlo o rechazarlo. Nada que no hayas aprobado se envía a tu sitio."
     },
     "q4": {
       "q": "¿Qué incluye el análisis gratuito?",
@@ -196,7 +197,7 @@
     },
     "q6": {
       "q": "¿Cómo funcionan la cancelación y el reembolso?",
-      "a": "Cancela tu suscripción desde el panel cuando quieras. Te devolvemos el importe completo en los 14 días siguientes al primer pago."
+      "a": "Desactiva la renovación automática desde el panel cuando quieras; tu plan sigue activo hasta el final del periodo pagado. Te devolvemos el importe completo en los 14 días siguientes al primer pago."
     }
   },
   "final": {

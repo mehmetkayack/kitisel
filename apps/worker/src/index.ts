@@ -3,6 +3,7 @@ import { Queue, Worker } from 'bullmq';
 import { Redis } from 'ioredis';
 import pino from 'pino';
 import { createAIProvider } from '@upvine/ai';
+import { createPaytrProvider } from '@upvine/billing';
 import { createKeywordProvider, NoKeywordProvider } from '@upvine/keywords';
 import { loadEnv } from '@upvine/config/env';
 import { aiUsageRepository, connectDb, contentWorkflowRepository, freeAnalysesRepository, gscConnectionsRepository, refreshesRepository, sitesRepository, testimonialsRepository } from '@upvine/db';
@@ -151,6 +152,12 @@ contentDeps.enqueueBlogTranslation = async (data) => {
   await assistQueue.add(ASSIST_JOBS.translateBlogPost, data, { ...BLOG_TRANSLATE_JOB_OPTIONS, jobId: `blog-translate-${data.sourcePostId}-${data.locale}` });
 };
 
+// Kartla abonelik: kayıtlı karttan tekrarlayan ödeme (PAYTR_RECURRING ve mağaza izinleri gerekir)
+const paytr =
+  env.PAYTR_MERCHANT_ID && env.PAYTR_MERCHANT_KEY && env.PAYTR_MERCHANT_SALT
+    ? createPaytrProvider({ merchantId: env.PAYTR_MERCHANT_ID, merchantKey: env.PAYTR_MERCHANT_KEY, merchantSalt: env.PAYTR_MERCHANT_SALT, testMode: env.PAYTR_TEST_MODE })
+    : null;
+
 // Makale üretimi ve yayın. Üretim pahalı (yapay zekâ çağrıları): eşzamanlılık düşük.
 const contentWorker = new Worker<ContentJobData | Record<string, never>, void, ContentJobName>(
   QUEUES.content,
@@ -172,9 +179,9 @@ const contentWorker = new Worker<ContentJobData | Record<string, never>, void, C
         });
         if (planned) logger.info({ sites: planned }, 'planning tick');
       }
-      // Ödenmiş dönem: yenileme hatırlatması ve süresi dolanlar
-      const billed = await billingTick({ env, mailer, logger });
-      if (billed.reminded || billed.lapsed) logger.info(billed, 'billing tick');
+      // Ödenmiş dönem: hatırlatma, kayıtlı karttan otomatik yenileme, süresi dolanlar
+      const billed = await billingTick({ env, mailer, logger, card: paytr });
+      if (billed.reminded || billed.lapsed || billed.charged || billed.failed) logger.info(billed, 'billing tick');
       return;
     }
     const data = job.data as ContentJobData;

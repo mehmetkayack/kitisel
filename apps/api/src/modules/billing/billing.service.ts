@@ -1,15 +1,28 @@
 import { randomInt } from 'node:crypto';
 import type { Sequelize } from 'sequelize';
-import { addBillingInterval, effectivePlan, isLocale, orderAmounts, PLANS } from '@upvine/config';
+import { effectivePlan, isLocale, orderAmounts, PLANS } from '@upvine/config';
 import type { Locale, PlanCode, PlanSource } from '@upvine/config';
 import type { Env } from '@upvine/config/env';
 import { createPaytrProvider, fetchTcmbUsdRate } from '@upvine/billing';
 import type { CardPaymentProvider, ExchangeRate, PaymentNotification } from '@upvine/billing';
-import { auditLogsRepository, billingOrdersRepository, billingOrgRepository, organizationsRepository, productEventsRepository, usersRepository } from '@upvine/db';
-import type { BillingOrder } from '@upvine/db';
+import { auditLogsRepository, billingCardsRepository, billingOrdersRepository, billingOrgRepository, organizationsRepository, productEventsRepository, usersRepository } from '@upvine/db';
+import type { BillingCard, BillingOrder } from '@upvine/db';
+import { decryptJson, encryptJson } from '@upvine/publishers';
 import { renderBankTransferOrder, renderPaymentReceived } from '@upvine/email';
 import type { Mailer } from '@upvine/email';
-import type { AdminBillingOrder, AdminOrderActionInput, AdminOrderQuery, BankAccountDto, BillingOrderDto, BillingOverview, CheckoutInput, CheckoutResponse, Page } from '@upvine/shared';
+import type {
+  AdminBillingOrder,
+  AdminOrderActionInput,
+  AdminOrderQuery,
+  AutoRenewInput,
+  BankAccountDto,
+  BillingOrderDto,
+  BillingOverview,
+  CheckoutInput,
+  CheckoutResponse,
+  Page,
+  SubscriptionDto,
+} from '@upvine/shared';
 import { AppError } from '../../lib/errors';
 import type { Logger } from '../../lib/logger';
 import { requireRole } from '../sites/sites.service';
@@ -43,6 +56,7 @@ export function toOrderDto(o: BillingOrder): BillingOrderDto {
     plan: o.plan as PlanCode,
     interval: o.interval,
     method: o.method,
+    kind: o.kind,
     status: o.status,
     netCents: o.netCents,
     vatRate: o.vatRate,
@@ -88,6 +102,16 @@ function isPrivateIp(ip: string): boolean {
   return !ip || ip === '::1' || /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip) || /^f[cd]/i.test(ip);
 }
 
+/** Kayıtlı kartın PayTR anahtarları (şifreli saklanır; tarayıcıya asla gitmez) */
+export interface CardTokens {
+  utoken: string;
+  ctoken: string;
+}
+
+export function cardTokens(card: BillingCard, env: Env): CardTokens {
+  return decryptJson<CardTokens>({ ciphertext: card.ciphertext, iv: card.iv, authTag: card.authTag, keyVersion: card.keyVersion }, { [env.ENCRYPTION_KEY_VERSION]: env.ENCRYPTION_KEY });
+}
+
 function usd(cents: number, locale: Locale): string {
   return new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(cents / 100);
 }
@@ -113,6 +137,8 @@ export function createBillingService(deps: BillingDeps) {
           deps.fetch,
         )
       : null;
+  /** Kartla abonelik (Direkt API + kart saklama + tekrarlayan ödeme; PayTR onayı gerekir) */
+  const recurring = !!card && env.PAYTR_RECURRING && !!env.ENCRYPTION_KEY;
 
   function bankAccounts(): BankAccountDto[] {
     const accounts: BankAccountDto[] = [];
@@ -191,60 +217,80 @@ export function createBillingService(deps: BillingDeps) {
     }
   }
 
-  /**
-   * Siparişi ödendi yapar ve paketi açar. Sipariş ve organizasyon satırları kilitlenir: aynı bildirim iki
-   * kez gelse ya da iki ödeme aynı anda onaylansa da dönem bir kez uzar. Zaten ödenmişse hiçbir şey yapmaz.
-   */
+  /** Siparişi ödendi yapar ve paketi açar (`activatePaid`, kilitli ve tekrarlara dayanıklı); ilk seferde olay + makbuz. */
   async function activate(reference: string, paidCents: number, extra: { processedBy?: string; adminNote?: string | null; testMode?: boolean }): Promise<BillingOrder | null> {
-    const activated = await deps.sequelize.transaction(async (t) => {
-      const order = await billingOrdersRepository.findByReference(reference, t);
-      if (!order || order.status === 'paid') return null;
-      const org = await billingOrgRepository.findForUpdate(order.organizationId, t);
-      if (!org) return null;
-      const now = new Date();
-      const samePlanRunning = org.planSource === 'paid' && org.plan === order.plan && !!org.currentPeriodEnd && org.currentPeriodEnd > now;
-      const periodStart = samePlanRunning ? org.currentPeriodEnd! : now;
-      const periodEnd = addBillingInterval(periodStart, order.interval);
-      await billingOrgRepository.setPeriod(org.id, { plan: order.plan, planStatus: 'active', planSource: 'paid', currentPeriodEnd: periodEnd }, t);
-      await billingOrdersRepository.updateForOrg(
-        org.id,
-        order.id,
-        {
-          status: 'paid',
-          paidCents,
-          paidAt: now,
-          periodStart,
-          periodEnd,
-          failureCode: null,
-          failureMessage: null,
-          ...(extra.processedBy ? { processedBy: extra.processedBy } : {}),
-          ...(extra.adminNote !== undefined ? { adminNote: extra.adminNote } : {}),
-          ...(extra.testMode !== undefined ? { testMode: extra.testMode } : {}),
-        },
-        t,
-      );
-      await auditLogsRepository.record(
-        {
-          action: 'billing.order_paid',
-          userId: extra.processedBy ?? order.userId,
-          orgId: org.id,
-          targetType: 'billing_order',
-          targetId: order.id,
-          metadata: { reference, method: order.method, plan: order.plan, interval: order.interval, paidCents, periodEnd: periodEnd.toISOString() },
-        },
-        t,
-      );
-      return billingOrdersRepository.findByReference(reference, t);
-    });
+    const activated = await billingOrdersRepository.activatePaid(reference, paidCents, extra);
     if (activated) {
       await productEventsRepository.record('plan_upgraded', {
         orgId: activated.organizationId,
         userId: activated.userId,
-        props: { plan: activated.plan, interval: activated.interval, method: activated.method },
+        props: { plan: activated.plan, interval: activated.interval, method: activated.method, kind: activated.kind },
       });
       await sendReceipt(activated);
     }
     return activated;
+  }
+
+  /**
+   * Kart saklanan ödemeden sonra: PayTR'nin kart listesinden yeni kartın `ctoken`'ı alınır, şifreli saklanır, otomatik
+   * yenileme açılır. Kart değiştiyse eskisi PayTR'den silinir. Hata ödemeyi geri almaz (paket açık kalır, sadece
+   * otomatik yenileme kurulamaz ve loglanır); bildirim yine OK ile kapanır.
+   */
+  async function storeCard(order: BillingOrder, notifiedUtoken: string | null): Promise<void> {
+    if (!card) return;
+    try {
+      const previous = await billingCardsRepository.findForOrg(order.organizationId);
+      const prevTokens = previous ? cardTokens(previous, env) : null;
+      const utoken = notifiedUtoken ?? prevTokens?.utoken;
+      if (!utoken) {
+        logger.error({ reference: order.reference }, 'PayTR bildiriminde utoken yok, kart saklanamadı');
+        return;
+      }
+      const cards = await card.listCards(utoken);
+      const fresh = cards.filter((c) => c.ctoken !== prevTokens?.ctoken);
+      const chosen = fresh.at(-1) ?? (prevTokens ? null : cards.at(-1));
+      if (!chosen) {
+        logger.error({ reference: order.reference, count: cards.length }, 'PayTR kart listesinde yeni kart bulunamadı');
+        return;
+      }
+      const enc = encryptJson({ utoken, ctoken: chosen.ctoken } satisfies CardTokens, env.ENCRYPTION_KEY, env.ENCRYPTION_KEY_VERSION);
+      await billingCardsRepository.save(order.organizationId, {
+        ...enc,
+        last4: chosen.last4,
+        schema: chosen.schema,
+        bank: chosen.bank,
+        brand: chosen.brand,
+        expiryMonth: chosen.month,
+        expiryYear: chosen.year,
+        userIp: order.clientIp ?? '',
+      });
+      await billingOrgRepository.setAutoRenew(order.organizationId, true);
+      await auditLogsRepository.record({ action: 'billing.card_saved', userId: order.userId, orgId: order.organizationId, targetType: 'billing_order', targetId: order.id, metadata: { last4: chosen.last4 } });
+      // Eski kart PayTR'de kalmasın (aynı kullanıcı anahtarında birden çok kart birikir)
+      if (prevTokens && prevTokens.ctoken !== chosen.ctoken) {
+        await card.deleteCard(prevTokens.utoken, prevTokens.ctoken).catch((err: unknown) => logger.warn({ err }, 'eski kart PayTR\'den silinemedi'));
+      }
+    } catch (err) {
+      logger.error({ err, reference: order.reference }, 'kart saklanamadı');
+    }
+  }
+
+  async function subscription(org: NonNullable<Awaited<ReturnType<typeof organizationsRepository.findById>>>): Promise<SubscriptionDto> {
+    const saved = await billingCardsRepository.findForOrg(org.id);
+    const paid = org.planSource === 'paid' && !!org.plan && org.plan in PLANS;
+    const autoRenew = org.autoRenew && !!saved && paid;
+    const nextChargeAt = autoRenew ? (org.nextRenewalAttemptAt ?? org.currentPeriodEnd) : null;
+    const latest = org.graceUntil ? await billingOrdersRepository.latestRenewal(org.id) : null;
+    return {
+      available: recurring,
+      autoRenew,
+      card: saved ? { last4: saved.last4, schema: saved.schema, bank: saved.bank, expiryMonth: saved.expiryMonth, expiryYear: saved.expiryYear } : null,
+      nextChargeAt: nextChargeAt?.toISOString() ?? null,
+      nextChargeCents:
+        autoRenew && org.billingInterval ? orderAmounts(org.plan as PlanCode, org.billingInterval, org.billingCountry ?? 'XX', env.BILLING_VAT_RATE).totalCents : null,
+      graceUntil: org.graceUntil && org.graceUntil > new Date() ? org.graceUntil.toISOString() : null,
+      lastFailure: latest?.status === 'failed' ? (latest.failureMessage ?? null) : null,
+    };
   }
 
   async function notifyTransfer(order: BillingOrder, orgName: string): Promise<void> {
@@ -290,7 +336,43 @@ export function createBillingService(deps: BillingDeps) {
         },
         pendingTransfer: pending ? toOrderDto(pending) : null,
         orders: orders.map(toOrderDto),
+        subscription: await subscription(org),
       };
+    },
+
+    /** Otomatik yenilemeyi aç/kapat. Kapatınca paket ödenmiş dönemin sonuna kadar açık kalır; kart silinmez. */
+    async setAutoRenew(ctx: SiteContext, input: AutoRenewInput): Promise<SubscriptionDto> {
+      requireRole(ctx, ['owner', 'admin']);
+      const org = await organizationsRepository.findById(ctx.orgId);
+      if (!org) throw new AppError('not_found');
+      if (input.enabled && (!recurring || org.planSource !== 'paid' || !effectivePlan(org) || !(await billingCardsRepository.findForOrg(ctx.orgId)))) {
+        throw new AppError('invalid_state');
+      }
+      await billingOrgRepository.setAutoRenew(ctx.orgId, input.enabled);
+      await auditLogsRepository.record({
+        action: input.enabled ? 'billing.auto_renew_on' : 'billing.auto_renew_off',
+        userId: ctx.userId,
+        orgId: ctx.orgId,
+        ip: ctx.ip,
+        userAgent: ctx.userAgent,
+      });
+      if (!input.enabled) await productEventsRepository.record('plan_cancelled', { orgId: ctx.orgId, userId: ctx.userId, props: { reason: 'auto_renew_off' } });
+      return subscription((await organizationsRepository.findById(ctx.orgId))!);
+    },
+
+    /** Kayıtlı kartı kaldırır (PayTR'den de silinir) ve otomatik yenilemeyi kapatır */
+    async removeCard(ctx: SiteContext): Promise<SubscriptionDto> {
+      requireRole(ctx, ['owner', 'admin']);
+      const saved = await billingCardsRepository.findForOrg(ctx.orgId);
+      if (!saved) throw new AppError('not_found');
+      if (card) {
+        const tokens = cardTokens(saved, env);
+        await card.deleteCard(tokens.utoken, tokens.ctoken).catch((err: unknown) => logger.warn({ err }, 'kart PayTR\'den silinemedi'));
+      }
+      await billingCardsRepository.remove(ctx.orgId);
+      await billingOrgRepository.setAutoRenew(ctx.orgId, false);
+      await auditLogsRepository.record({ action: 'billing.card_removed', userId: ctx.userId, orgId: ctx.orgId, metadata: { last4: saved.last4 }, ip: ctx.ip, userAgent: ctx.userAgent });
+      return subscription((await organizationsRepository.findById(ctx.orgId))!);
     },
 
     async getOrder(ctx: SiteContext, id: string): Promise<BillingOrderDto> {
@@ -302,6 +384,8 @@ export function createBillingService(deps: BillingDeps) {
     async checkout(ctx: SiteContext, input: CheckoutInput, meta: { locale: Locale }): Promise<CheckoutResponse> {
       requireRole(ctx, ['owner', 'admin']);
       if (input.method === 'card' && !card) throw new AppError('billing_unavailable');
+      // Kartla abonelik: kart saklanır, dönem sonunda otomatik çekilir (kapalıysa tek seferlik iFrame)
+      const storeCard = input.method === 'card' && input.autoRenew && recurring;
       const account = input.method === 'bank_transfer' ? bankAccounts().find((a) => a.currency === input.transferCurrency) : null;
       if (input.method === 'bank_transfer' && !account) throw new AppError('billing_unavailable');
 
@@ -339,6 +423,8 @@ export function createBillingService(deps: BillingDeps) {
         billingEmail: user.email,
         locale: meta.locale,
         testMode: input.method === 'card' ? env.PAYTR_TEST_MODE : !!account?.test,
+        kind: 'checkout',
+        storeCard,
       });
       // Sonraki ödemede form dolu gelsin
       await billingOrgRepository.saveProfile(ctx.orgId, profile);
@@ -355,25 +441,35 @@ export function createBillingService(deps: BillingDeps) {
 
       if (input.method === 'bank_transfer') {
         await notifyTransfer(order, org.name);
-        return { order: toOrderDto(order), iframeUrl: null };
+        return { order: toOrderDto(order), iframeUrl: null, directForm: null };
+      }
+
+      const checkoutInput = {
+        reference: order.reference,
+        userIp: await paytrUserIp(ctx.ip),
+        email: user.email,
+        name: input.billingName,
+        address: input.address,
+        phone: input.phone,
+        itemName: `Kitisel ${input.plan.charAt(0).toUpperCase()}${input.plan.slice(1)} (${input.interval === 'monthly' ? '1 month' : '1 year'})`,
+        currency: order.transferCurrency === 'TRY' ? ('TL' as const) : ('USD' as const),
+        amountMinor: order.transferCurrency === 'TRY' ? order.transferAmountMinor! : amounts.totalCents,
+        okUrl: `${env.WEB_URL}/app/billing?payment=success&order=${order.id}`,
+        failUrl: `${env.WEB_URL}/app/billing?payment=failed&order=${order.id}`,
+        lang: meta.locale === 'tr' ? ('tr' as const) : ('en' as const),
+      };
+      if (storeCard) {
+        // Kart formu tarayıcıda, gönderim doğrudan PayTR'ye (kart verisi sunucumuza gelmez). Önceden kart varsa yeni kart
+        // aynı PayTR kullanıcısına eklenir; ödeme bildirimiyle eskisinin yerine geçer.
+        const saved = await billingCardsRepository.findForOrg(ctx.orgId);
+        await billingOrdersRepository.setClientIp(ctx.orgId, order.id, checkoutInput.userIp);
+        const directForm = card!.directCheckout({ ...checkoutInput, utoken: saved ? cardTokens(saved, env).utoken : null });
+        return { order: toOrderDto(order), iframeUrl: null, directForm };
       }
 
       try {
-        const { iframeUrl } = await card!.startCheckout({
-          reference: order.reference,
-          userIp: await paytrUserIp(ctx.ip),
-          email: user.email,
-          name: input.billingName,
-          address: input.address,
-          phone: input.phone,
-          itemName: `Kitisel ${input.plan.charAt(0).toUpperCase()}${input.plan.slice(1)} (${input.interval === 'monthly' ? '1 month' : '1 year'})`,
-          currency: order.transferCurrency === 'TRY' ? 'TL' : 'USD',
-          amountMinor: order.transferCurrency === 'TRY' ? order.transferAmountMinor! : amounts.totalCents,
-          okUrl: `${env.WEB_URL}/app/billing?payment=success&order=${order.id}`,
-          failUrl: `${env.WEB_URL}/app/billing?payment=failed&order=${order.id}`,
-          lang: meta.locale === 'tr' ? 'tr' : 'en',
-        });
-        return { order: toOrderDto(order), iframeUrl };
+        const { iframeUrl } = await card!.startCheckout(checkoutInput);
+        return { order: toOrderDto(order), iframeUrl, directForm: null };
       } catch (err) {
         logger.error({ err, reference: order.reference }, 'PayTR ödeme formu açılamadı');
         await billingOrdersRepository.updateForOrg(ctx.orgId, order.id, { status: 'failed', failureCode: 'token', failureMessage: (err instanceof Error ? err.message : String(err)).slice(0, 500) });
@@ -432,8 +528,9 @@ export function createBillingService(deps: BillingDeps) {
         await billingOrdersRepository.updateForOrg(order.organizationId, order.id, { status: 'failed', failureCode: 'amount', failureMessage: `amount mismatch: ${n.totalCents} ${n.currency ?? ''}`.trim(), paidCents: n.totalCents });
         return true;
       }
-      await activate(n.reference, n.totalCents, { testMode: n.testMode });
-      logger.info({ reference: n.reference }, 'PayTR ödemesi alındı, paket açıldı');
+      const activated = await activate(n.reference, n.totalCents, { testMode: n.testMode });
+      logger.info({ reference: n.reference, kind: order.kind }, 'PayTR ödemesi alındı, paket açıldı');
+      if (activated && order.storeCard) await storeCard(activated, n.utoken);
       return true;
     },
 

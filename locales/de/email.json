@@ -67,6 +67,24 @@
     "button": "Paket verlängern",
     "ignore": "Sie erhalten diese E-Mail, weil Ihr Kitisel-Paket bald abläuft."
   },
+  "autoRenewNotice": {
+    "subject": "Ihr Kitisel-{{plan}}-Abo verlängert sich am {{date}}",
+    "preview": "{{amount}} werden von Ihrer gespeicherten Karte abgebucht.",
+    "heading": "Ihr Abo wird verlängert",
+    "body": "Ihr {{plan}}-Abo verlängert sich am {{date}} automatisch und {{amount}} werden von Ihrer gespeicherten Karte abgebucht. Sie müssen nichts tun.",
+    "expires": "Bei Kartenzahlung in TRY wird der Betrag zum Devisenverkaufskurs der türkischen Zentralbank am Abbuchungstag umgerechnet. Sie können die automatische Verlängerung auf der Zahlungsseite ausschalten; Ihr Paket bleibt bis zum Ende des bezahlten Zeitraums aktiv.",
+    "button": "Abo verwalten",
+    "ignore": "Sie erhalten diese E-Mail, weil sich Ihr Kitisel-Abo automatisch verlängert."
+  },
+  "paymentFailed": {
+    "subject": "Zahlung fehlgeschlagen: Kitisel {{plan}}",
+    "preview": "Ihr Paket bleibt bis {{until}} aktiv; wir versuchen es erneut.",
+    "heading": "Zahlung fehlgeschlagen",
+    "body": "Die Verlängerungszahlung für Ihr {{plan}}-Abo konnte nicht von Ihrer gespeicherten Karte abgebucht werden. Wir versuchen es in den nächsten Tagen erneut; Ihr Paket bleibt bis {{until}} aktiv.",
+    "expires": "Um Ihre Karte zu ändern, zahlen Sie auf der Zahlungsseite mit einer neuen Karte: Die neue Karte wird gespeichert und Ihr Paket sofort verlängert. Wenn die Zahlung ausbleibt, werden keine Daten gelöscht; Ihre Limits kehren auf das Testniveau zurück.",
+    "button": "Zahlungsseite öffnen",
+    "ignore": "Sie erhalten diese E-Mail, weil die Zahlung für Ihr Kitisel-Abo fehlgeschlagen ist."
+  },
   "bankTransferOrder": {
     "subject": "Neue Überweisungsbestellung: {{reference}}",
     "preview": "{{org}} hat eine Überweisungsbestellung über {{amount}} angelegt.",
