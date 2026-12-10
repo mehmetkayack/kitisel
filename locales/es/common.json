@@ -73,7 +73,8 @@
     "review": "Esperando tu aprobación",
     "scheduled": "Listo para publicar",
     "published": "Publicado",
-    "failed": "Necesita atención"
+    "failed": "Necesita atención",
+    "draft": "Borrador en tu sitio"
   },
   "loading": "Cargando…",
   "help": "¿Qué significa esto?",
@@ -83,6 +84,7 @@
     "legal": "Legal",
     "pricing": "Precios",
     "freeAnalysis": "Análisis gratuito",
+    "developers": "Desarrolladores",
     "about": "Sobre nosotros",
     "contact": "Contacto",
     "payments": "Los pagos se procesan de forma segura a través de PayTR, una entidad de pago autorizada por el Banco Central de Turquía. No guardamos los datos de tu tarjeta.",

@@ -73,7 +73,8 @@
     "review": "En attente de votre validation",
     "scheduled": "Prêt à publier",
     "published": "Publié",
-    "failed": "À vérifier"
+    "failed": "À vérifier",
+    "draft": "Brouillon sur votre site"
   },
   "loading": "Chargement…",
   "help": "Qu’est-ce que cela signifie ?",
@@ -83,6 +84,7 @@
     "legal": "Mentions légales",
     "pricing": "Tarifs",
     "freeAnalysis": "Analyse gratuite",
+    "developers": "Développeurs",
     "about": "À propos",
     "contact": "Contact",
     "payments": "Les paiements sont traités en toute sécurité par PayTR, un établissement de paiement agréé par la Banque centrale de Turquie. Nous ne conservons jamais vos données de carte.",

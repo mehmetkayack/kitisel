@@ -76,9 +76,11 @@ test('kurulum sihirbazı: site eklenir, analiz edilir, konular planlanır', asyn
   await expect(page.getByRole('radio', { name: /WordPress/ })).toBeChecked();
   await page.getByRole('button', { name: 'Skip for now' }).click();
 
-  // 7. Yayın: approval modu, günler, saat
+  // 7. Yayın: her yazı onaya gelir (otomatik yayın yok), onaylanan CMS'e varsayılan taslak; günler, saat
   await expect(page.getByRole('heading', { name: 'When should we publish?' })).toBeVisible();
-  await expect(page.getByRole('radio', { name: /I approve each article/ })).toBeChecked();
+  await expect(page.getByText(/nothing you haven't approved is sent to your site/)).toBeVisible();
+  await expect(page.getByRole('radio', { name: /Create as a draft/ })).toBeChecked();
+  await expect(page.getByRole('radio', { name: /Publish automatically/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Fri', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Fri', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expectNoA11yViolations(page);

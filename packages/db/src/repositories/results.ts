@@ -1,13 +1,15 @@
 import { createHash } from 'node:crypto';
 import type { Transaction } from 'sequelize';
 import { fn, col, literal, Op } from 'sequelize';
-import { AiVisibilityCheck, AiVisibilityPrompt, Article, GscConnection, GscDailyMetric, Publication, Site } from '../models';
+import { AiVisibilityCheck, AiVisibilityPrompt, Article, GscConnection, GscDailyMetric, GscPageDaily, GscSyncRun, Opportunity, Publication, Site } from '../models';
 
 import { withoutTenantGuard } from '../tenant-guard';
 
 const shortHash = (value: string) => createHash('sha256').update(value).digest('hex').slice(0, 16);
 
-type GscPatch = Partial<Pick<GscConnection, 'property' | 'syncStatus' | 'syncError' | 'syncStartedAt' | 'lastSyncedAt'>>;
+export const pageHash = shortHash;
+
+type GscPatch = Partial<Pick<GscConnection, 'property' | 'syncStatus' | 'syncError' | 'syncStartedAt' | 'lastSyncedAt' | 'backfilledAt' | 'opportunitiesAt'>>;
 
 export const gscConnectionsRepository = {
   findForSite(orgId: string, siteId: string, t?: Transaction) {
@@ -29,9 +31,12 @@ export const gscConnectionsRepository = {
     await GscConnection.update(patch, { where: { organizationId: orgId, siteId }, transaction: t });
   },
 
-  /** Bağlantıyı ve toplanan metrikleri siler. */
+  /** Bağlantıyı, toplanan metrikleri ve fırsatları siler. */
   async remove(orgId: string, siteId: string, t?: Transaction): Promise<void> {
     await GscDailyMetric.destroy({ where: { organizationId: orgId, siteId }, transaction: t });
+    await GscPageDaily.destroy({ where: { organizationId: orgId, siteId }, transaction: t });
+    await GscSyncRun.destroy({ where: { organizationId: orgId, siteId }, transaction: t });
+    await Opportunity.destroy({ where: { organizationId: orgId, siteId }, transaction: t });
     await GscConnection.destroy({ where: { organizationId: orgId, siteId }, transaction: t });
   },
 
@@ -58,6 +63,24 @@ export interface GscRowInput {
   clicks: number;
   impressions: number;
   ctr: number;
+  position: number;
+}
+
+export interface GscPageRowInput {
+  date: string;
+  page: string;
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  position: number;
+}
+
+/** Dönem içinde sayfa + sorgu toplamı (fırsat motoru girdisi) */
+export interface GscPairAggregate {
+  page: string;
+  query: string;
+  clicks: number;
+  impressions: number;
   position: number;
 }
 
@@ -100,6 +123,78 @@ export const gscMetricsRepository = {
         { updateOnDuplicate: ['clicks', 'impressions', 'ctr', 'position', 'updatedAt'], transaction: t },
       );
     }
+  },
+
+  /** Sayfa başına günlük toplamlar (site + gün + sayfa tekil). */
+  async upsertPageDaily(orgId: string, siteId: string, rows: GscPageRowInput[], t?: Transaction): Promise<void> {
+    for (let i = 0; i < rows.length; i += 1000) {
+      await GscPageDaily.bulkCreate(
+        rows.slice(i, i + 1000).map((r) => ({
+          organizationId: orgId,
+          siteId,
+          date: r.date,
+          page: r.page.slice(0, 2048),
+          pageHash: shortHash(r.page),
+          clicks: Math.round(r.clicks),
+          impressions: Math.round(r.impressions),
+          ctr: r.ctr.toFixed(4),
+          position: r.position.toFixed(2),
+        })),
+        { updateOnDuplicate: ['clicks', 'impressions', 'ctr', 'position', 'updatedAt'], transaction: t },
+      );
+    }
+  },
+
+  /** Sayfa toplamları (anonim sorgular dahil), tarih aralığında. */
+  async pageTotals(orgId: string, siteId: string, from: string, to: string): Promise<GscAggregate[]> {
+    const rows = (await GscPageDaily.findAll({
+      where: { organizationId: orgId, siteId, date: { [Op.between]: [from, to] } },
+      attributes: ['page', ...aggregateAttrs],
+      group: ['page_hash', 'page'],
+      raw: true,
+    })) as unknown as Record<string, unknown>[];
+    return rows.map((r) => toAggregate(r, String(r.page)));
+  },
+
+  /**
+   * Bir sayfanın günlük verisi (etki takibi): adresin yazım varyantları (`pages`) gün bazında birleştirilir,
+   * sıra gösterime göre ağırlıklı.
+   */
+  async pageDailyFor(orgId: string, siteId: string, pages: string[], from: string, to: string): Promise<{ date: string; clicks: number; impressions: number; position: number }[]> {
+    if (!pages.length) return [];
+    const rows = await GscPageDaily.findAll({
+      where: { organizationId: orgId, siteId, pageHash: { [Op.in]: pages.map((p) => shortHash(p)) }, page: { [Op.in]: pages }, date: { [Op.between]: [from, to] } },
+      attributes: ['date', 'clicks', 'impressions', 'position'],
+      order: [['date', 'ASC']],
+    });
+    const byDate = new Map<string, { clicks: number; impressions: number; weighted: number }>();
+    for (const r of rows) {
+      const d = byDate.get(r.date) ?? { clicks: 0, impressions: 0, weighted: 0 };
+      d.clicks += r.clicks;
+      d.impressions += r.impressions;
+      d.weighted += Number(r.position) * r.impressions;
+      byDate.set(r.date, d);
+    }
+    return [...byDate].map(([date, d]) => ({ date, clicks: d.clicks, impressions: d.impressions, position: d.impressions ? d.weighted / d.impressions : 0 }));
+  },
+
+  /** Sayfa verisinin ilk günü (geçen yılla karşılaştırma mümkün mü). */
+  async earliestPageDate(orgId: string, siteId: string): Promise<string | null> {
+    const row = await GscPageDaily.findOne({ where: { organizationId: orgId, siteId }, order: [['date', 'ASC']], attributes: ['date'] });
+    return row?.date ?? null;
+  },
+
+  /** Sayfa + sorgu toplamları (gösterime göre, en fazla `limit`). */
+  async pairs(orgId: string, siteId: string, from: string, to: string, limit = 50_000): Promise<GscPairAggregate[]> {
+    const rows = (await GscDailyMetric.findAll({
+      where: { organizationId: orgId, siteId, page: { [Op.ne]: '' }, query: { [Op.ne]: '' }, date: { [Op.between]: [from, to] } },
+      attributes: ['page', 'query', ...aggregateAttrs],
+      group: ['page_hash', 'query_hash', 'page', 'query'],
+      order: [[literal('impressions'), 'DESC']],
+      limit,
+      raw: true,
+    })) as unknown as Record<string, unknown>[];
+    return rows.map((r) => ({ page: String(r.page), query: String(r.query), clicks: Number(r.clicks ?? 0), impressions: Number(r.impressions ?? 0), position: Number(r.position ?? 0) }));
   },
 
   /** Günlük toplamlar (grafik ve özet). */

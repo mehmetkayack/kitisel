@@ -47,3 +47,7 @@ export {
   searchConsoleAuthUrl,
 } from './search-console';
 export type { GoogleOAuthConfig, SearchAnalyticsQuery, SearchAnalyticsRow, SearchConsoleErrorCode } from './search-console';
+export { bucketOf, findOpportunities, foldText, OPPORTUNITY_EFFORT, OPPORTUNITY_THRESHOLDS, siteCtrCurve, stems, topicFromUrl } from './opportunities';
+export type { CtrBucket, CtrCurve, OpportunityCard, OpportunityInput, OpportunityResult, OpportunityType, PageRow, PairRow } from './opportunities';
+export { addDays, daysBetween, IMPACT_BASELINE_DAYS, IMPACT_WINDOWS, measureImpact, pageUrlVariants } from './impact';
+export type { DailyMetric, ImpactResult, ImpactWindow, ImpactWindowDays, PeriodMetrics } from './impact';

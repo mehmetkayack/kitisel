@@ -317,6 +317,7 @@ function Gallery({ idPrefix }: { idPrefix: string }) {
             title={t('charts.lineTitle')}
             summary={t('charts.lineTitle')}
             points={DEMO_DAILY.map((v, i) => ({ label: t('charts.day', { value: i + 1 }), value: v }))}
+            marker={{ index: 13, label: t('charts.marker') }}
             formatValue={(n) => String(Math.round(n))}
             tableLabel={t('charts.table')}
             columnLabel={t('charts.date')}

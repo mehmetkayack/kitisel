@@ -114,7 +114,8 @@ export interface ContentDetailDto extends TopicDto {
   article: ArticleDto | null;
   publication: PublicationDto | null;
   siteConnected: boolean;
-  publishMode: 'approval' | 'auto';
+  /** Sitenin ayarı: onaylanan yazı CMS'te taslak mı açılır, yayında mı */
+  cmsStatus: 'draft' | 'publish';
 }
 
 export interface ContentUsageDto {

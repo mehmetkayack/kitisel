@@ -7,7 +7,8 @@ import type { Article } from './content';
 export const CMS_TYPES = ['none', 'wordpress', 'shopify', 'webflow', 'ghost', 'wix', 'webhook', 'download', 'kitisel'] as const;
 export type CmsType = (typeof CMS_TYPES)[number];
 export type ConnectionStatus = 'not_connected' | 'connected' | 'error';
-export type PublishMode = 'approval' | 'auto';
+/** Onaylanan yazı CMS'te: `draft` taslak açılır, `publish` planlanan tarihte yayınlanır */
+export type CmsStatus = 'draft' | 'publish';
 export type AnalysisStatus = 'pending' | 'running' | 'done' | 'failed';
 export type TopicsStatus = 'idle' | 'running' | 'done' | 'failed';
 export type PostsSyncStatus = TopicsStatus;
@@ -39,7 +40,7 @@ export class Site extends Model<InferAttributes<Site>, InferCreationAttributes<S
   declare extraLanguages: string[] | null;
   declare cmsType: CreationOptional<CmsType>;
   declare connectionStatus: CreationOptional<ConnectionStatus>;
-  declare publishMode: CreationOptional<PublishMode>;
+  declare cmsStatus: CreationOptional<CmsStatus>;
   declare postsPerWeek: CreationOptional<number>;
   declare publishDays: number[] | null;
   declare publishTime: CreationOptional<string>;
@@ -82,7 +83,7 @@ export class Site extends Model<InferAttributes<Site>, InferCreationAttributes<S
         extraLanguages: { type: DataTypes.JSON, allowNull: true },
         cmsType: { type: DataTypes.ENUM(...CMS_TYPES), allowNull: false, defaultValue: 'none' },
         connectionStatus: { type: DataTypes.ENUM('not_connected', 'connected', 'error'), allowNull: false, defaultValue: 'not_connected' },
-        publishMode: { type: DataTypes.ENUM('approval', 'auto'), allowNull: false, defaultValue: 'approval' },
+        cmsStatus: { type: DataTypes.ENUM('draft', 'publish'), allowNull: false, defaultValue: 'draft' },
         postsPerWeek: { type: DataTypes.TINYINT.UNSIGNED, allowNull: false, defaultValue: 2 },
         publishDays: { type: DataTypes.JSON, allowNull: true },
         publishTime: { type: DataTypes.CHAR(5), allowNull: false, defaultValue: '10:00' },
@@ -312,6 +313,10 @@ export class ContentItem extends Model<InferAttributes<ContentItem>, InferCreati
   declare duplicateOfUrl: CreationOptional<string | null>;
   /** Yazının baştan yeniden üretilme sayısı (ilk üretim hariç; sınır `REGENERATIONS_PER_ARTICLE`) */
   declare regenerationCount: CreationOptional<number>;
+  /** Kullanıcının onay anı: onaysız yazı CMS'e gönderilmez */
+  declare approvedAt: CreationOptional<Date | null>;
+  /** CMS'e nasıl gönderildi (taslak / yayında) */
+  declare publishedAs: CreationOptional<CmsStatus | null>;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
   declare keyword?: Keyword | null;
@@ -336,6 +341,8 @@ export class ContentItem extends Model<InferAttributes<ContentItem>, InferCreati
         embedding: { type: DataTypes.BLOB, allowNull: true },
         duplicateOfUrl: { type: DataTypes.STRING(2048), allowNull: true },
         regenerationCount: { type: DataTypes.SMALLINT.UNSIGNED, allowNull: false, defaultValue: 0 },
+        approvedAt: { type: DataTypes.DATE, allowNull: true },
+        publishedAs: { type: DataTypes.ENUM('publish', 'draft'), allowNull: true },
         ...ts,
       },
       { sequelize, tableName: 'content_items', underscored: true },

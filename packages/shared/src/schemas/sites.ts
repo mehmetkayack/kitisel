@@ -53,7 +53,8 @@ export const updateSiteSchema = z
     contentLanguage: z.enum(contentLanguageCodes),
     country: z.enum(COUNTRY_CODES).nullable(),
     cmsType: z.enum(CMS_OPTIONS),
-    publishMode: z.enum(['approval', 'auto']),
+    /** Onaylanan yazı CMS'te taslak mı açılsın, planlanan tarihte mi yayınlansın */
+    cmsStatus: z.enum(['draft', 'publish']),
     postsPerWeek: z.number().int().min(1).max(7),
     /** 0 = Pazar ... 6 = Cumartesi */
     publishDays: z.array(z.number().int().min(0).max(6)).min(1, 'validation.pickDay').max(7),
@@ -124,7 +125,7 @@ export interface SiteDto {
   /** `kitisel`: Kitisel'in kendi blogu (dahili bağlantı; kullanıcı seçeneği değil) */
   cmsType: CmsOption | 'kitisel';
   connectionStatus: 'not_connected' | 'connected' | 'error';
-  publishMode: 'approval' | 'auto';
+  cmsStatus: 'draft' | 'publish';
   postsPerWeek: number;
   publishDays: number[];
   publishTime: string;
@@ -251,4 +252,6 @@ export interface TopicDto {
   source: 'dataforseo' | 'estimated' | 'user' | null;
   status: 'planned' | 'generating' | 'review' | 'approved' | 'scheduled' | 'published' | 'failed' | 'rejected';
   plannedAt: string | null;
+  /** Yayınlandıysa CMS'te nasıl: `draft` = sitede taslak (kullanıcı CMS'ten yayınlar) */
+  publishedAs: 'publish' | 'draft' | null;
 }

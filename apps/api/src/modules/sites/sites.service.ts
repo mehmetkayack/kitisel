@@ -125,7 +125,7 @@ async function toSiteDto(env: Env, site: Site): Promise<SiteDto> {
     contentLanguage: site.contentLanguage,
     cmsType: site.cmsType,
     connectionStatus: site.connectionStatus,
-    publishMode: site.publishMode,
+    cmsStatus: site.cmsStatus,
     postsPerWeek: site.postsPerWeek,
     publishDays: site.publishDays ?? defaultDays(site.postsPerWeek),
     publishTime: site.publishTime,
@@ -187,6 +187,7 @@ function toTopicDto(item: ContentItem): TopicDto {
     source: item.keyword?.source ?? null,
     status: item.status,
     plannedAt: item.plannedAt?.toISOString() ?? null,
+    publishedAs: item.status === 'published' ? item.publishedAs : null,
   };
 }
 

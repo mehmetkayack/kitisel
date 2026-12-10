@@ -63,7 +63,8 @@ export function internalBlogSink(opts: {
       for (const target of LOCALES.filter((l) => l !== locale)) {
         await opts.enqueueTranslation({ orgId: opts.orgId, sourcePostId: post.id, locale: target });
       }
-      return { remoteId: post.id, remoteUrl: `${opts.webUrl.replace(/\/+$/, '')}/${locale}/blog/${post.slug}` };
+      // Taslak: blog sayfası henüz açılmaz (404); admin düzenleme ekranı
+      return { remoteId: post.id, remoteUrl: `${opts.webUrl.replace(/\/+$/, '')}/admin/blog/${post.id}` };
     },
   };
 }

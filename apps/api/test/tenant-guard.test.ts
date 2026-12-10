@@ -5,6 +5,10 @@ import {
   AiVisibilityPrompt,
   GscConnection,
   GscDailyMetric,
+  GscPageDaily,
+  GscSyncRun,
+  ImpactAction,
+  Opportunity,
   ArticleRewrite,
   ArticleVersion,
   BillingOrder,
@@ -53,6 +57,11 @@ describe('kiracı izolasyonu', () => {
     await expect(GscDailyMetric.findAll({ where: { siteId: 'x' } })).rejects.toBeInstanceOf(TenantGuardError);
     await expect(AiVisibilityPrompt.destroy({ where: { siteId: 'x' } })).rejects.toBeInstanceOf(TenantGuardError);
     await expect(AiVisibilityCheck.findAll({ where: { promptId: 'x' } })).rejects.toBeInstanceOf(TenantGuardError);
+    // Karar motoru (sayfa geçmişi, eşitleme kaydı, fırsatlar)
+    await expect(GscPageDaily.findAll({ where: { siteId: 'x' } })).rejects.toBeInstanceOf(TenantGuardError);
+    await expect(GscSyncRun.findAll({ where: { siteId: 'x' } })).rejects.toBeInstanceOf(TenantGuardError);
+    await expect(Opportunity.update({ status: 'done' }, { where: { siteId: 'x' } })).rejects.toBeInstanceOf(TenantGuardError);
+    await expect(ImpactAction.findAll({ where: { siteId: 'x' } })).rejects.toBeInstanceOf(TenantGuardError);
     // İçerik yenileme önerileri
     await expect(ContentRefresh.findAll({ where: { siteId: 'x' } })).rejects.toBeInstanceOf(TenantGuardError);
     // Ödeme siparişleri (PayTR bildirimi ve admin listesi sadece withoutTenantGuard ile)

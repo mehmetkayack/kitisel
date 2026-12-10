@@ -34,7 +34,7 @@ test('/dev/ui tüm bileşenleri açık ve koyu temada gösterir', async ({ page 
   for (const theme of ['Light theme', 'Dark theme']) {
     const panel = page.getByRole('region', { name: theme });
     await expect(panel).toBeVisible();
-    for (const status of ['Planned', 'In progress', 'Waiting for your approval', 'Ready to publish', 'Published', 'Needs attention']) {
+    for (const status of ['Planned', 'In progress', 'Waiting for your approval', 'Ready to publish', 'Draft on your site', 'Published', 'Needs attention']) {
       await expect(panel.getByText(status, { exact: true }).first()).toBeVisible();
     }
     await expect(panel.getByRole('table')).toBeVisible();
@@ -83,6 +83,24 @@ test.describe('mobil 375 px, Almanca (taşma testi)', () => {
       await page.screenshot({ path: info.outputPath('screenshot.png'), fullPage: true });
     });
   }
+});
+
+test("geliştirici rehberi: alt bilgiden açılır, bölüm bağlantıları, kod ve tablo; Almancada İngilizce sürüm 375 px'te taşmaz", async ({ page }) => {
+  await page.goto('/tr');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Geliştiriciler' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: "Geliştirici rehberi: Kitisel'i sitenize bağlayın" })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Bu sayfada' }).getByRole('link', { name: 'Webhook (özel site)' }).click();
+  await expect(page).toHaveURL(/#webhook-ozel-site$/);
+  await expect(page.getByRole('columnheader', { name: 'Başlık' })).toBeVisible();
+  await expect(page.getByText("const SECRET = process.env.KITISEL_WEBHOOK_SECRET;")).toBeVisible();
+  await expectNoA11yViolations(page);
+
+  await page.goto('/de/developers');
+  await expect(page.getByText('Sie sehen die englische Fassung.')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Developer guide: connect Kitisel to your site' })).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expectNoHorizontalOverflow(page);
+  await expectNoA11yViolations(page);
 });
 
 test('yasal sayfalar: alt bilgiden açılır, satıcı bilgisi yer tutucusu görünür, diğer dillerde İngilizce sürüm', async ({ page }) => {

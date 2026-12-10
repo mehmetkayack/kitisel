@@ -23,8 +23,10 @@ import {
   credentialsRepository,
   existingPagesRepository,
   fromBlob,
+  impactActionsRepository,
   mysqlVectorStore,
   organizationsRepository,
+  productEventsRepository,
   publicationsRepository,
   sitesRepository,
 } from '@upvine/db';
@@ -390,17 +392,17 @@ export async function generateArticle(deps: ContentDeps, data: ContentJobData, r
     // Bilgi grafiği artık üretilmiyor (kullanıcı kararı, 2026-10-21); eski yazılardaki yeniden üretimde silinir.
     await articlesRepository.removeImage(orgId, article.id, 'infographic');
 
-    // 6. Durum: onay modunda incelemeye; otomatik modda kalite eşiğini geçerse yayına hazır (Bölüm 7.6 madde 10)
-    const autoOk = site.publishMode === 'auto' && seo.score >= SEO_PASS_SCORE && verification.checked;
+    // 6. Durum: her yazı kullanıcı onayına düşer; onaysız yayın yok (plan 1.7). Yeniden yazımda eski onay geçersiz.
     await contentWorkflowRepository.updateItem(orgId, item.id, {
-      status: autoOk ? 'scheduled' : 'review',
+      status: 'review',
       progressStep: null,
       errorMessage: null,
       title: out.title.slice(0, 255),
-      ...(autoOk && !item.plannedAt ? { plannedAt: new Date() } : {}),
+      approvedAt: null,
     });
-    if (!autoOk) await deps.onReviewReady?.({ orgId, siteId: site.id, contentItemId: item.id, title: out.title }).catch((err: unknown) => log.warn({ err }, 'review email failed'));
+    await deps.onReviewReady?.({ orgId, siteId: site.id, contentItemId: item.id, title: out.title }).catch((err: unknown) => log.warn({ err }, 'review email failed'));
     log.info({ score: seo.score, words: countWords(finalHtml), verification: { ...verification, items: undefined }, cover: cover?.source ?? 'user' }, 'article generated');
+    await productEventsRepository.record('content_generated', { orgId, props: { seoScore: seo.score } });
   } catch (err) {
     if (err instanceof AIError && err.retryable && !run.finalAttempt) {
       await contentWorkflowRepository.updateItem(orgId, item.id, { status: 'generating', errorMessage: null });
@@ -417,6 +419,11 @@ export async function publishArticle(deps: ContentDeps, data: ContentJobData, ru
   const log = deps.logger.child({ job: 'content.publish', contentItemId });
   const item = await contentWorkflowRepository.findItem(orgId, contentItemId);
   if (!item || item.status !== 'scheduled' || !item.article) return;
+  // Onaysız yazı CMS'e gönderilmez (plan 1.7); zamanlayıcı da sadece onaylıları kuyruğa ekler
+  if (!item.approvedAt) {
+    log.warn('publish skipped: not approved');
+    return;
+  }
   const stored = await credentialsRepository.findForSite(orgId, item.siteId);
   if (!stored) return; // bağlantı yok: yazı "yayına hazır" kalır, kullanıcı indirip yayınlayabilir
 
@@ -432,14 +439,16 @@ export async function publishArticle(deps: ContentDeps, data: ContentJobData, ru
       { ciphertext: stored.ciphertext, iv: stored.iv, authTag: stored.authTag, keyVersion: stored.keyVersion },
       { [deps.env.ENCRYPTION_KEY_VERSION]: deps.env.ENCRYPTION_KEY },
     );
+    const site = await sitesRepository.findById(orgId, item.siteId);
     let kitiselBlog;
     if (creds.kind === 'kitisel') {
       // Dahili hedef sadece Kitisel'in kendi sitesinde: bağlantıdan sonra site adresi değiştiyse yazılmaz
-      const site = await sitesRepository.findById(orgId, item.siteId);
       if (!site || !sameSite(site.url, deps.env.WEB_URL)) throw new PublishError('forbidden', 'not the Kitisel site');
       kitiselBlog = internalBlogSink({ orgId, webUrl: deps.env.WEB_URL, enqueueTranslation: deps.enqueueBlogTranslation ?? (async () => {}) });
     }
     const publisher = createPublisher(creds, deps.http, { kitiselBlog });
+    // Kitisel blogu her zaman taslak açar (admin okuyup yayınlar); diğerleri sitenin ayarıyla
+    const mode = creds.kind === 'kitisel' ? 'draft' : (site?.cmsStatus ?? 'draft');
     const result = await publisher.publish(
       {
         title: article.title,
@@ -454,7 +463,7 @@ export async function publishArticle(deps: ContentDeps, data: ContentJobData, ru
         infographic: null,
         authorName: (await brandProfilesRepository.findForSite(orgId, item.siteId))?.brandName ?? undefined,
       },
-      'publish',
+      mode,
     );
     await publicationsRepository.update(orgId, publication.id, {
       status: 'published',
@@ -464,9 +473,15 @@ export async function publishArticle(deps: ContentDeps, data: ContentJobData, ru
       attempts: publication.attempts + 1,
       publishedAt: new Date(),
     });
-    await contentWorkflowRepository.updateItem(orgId, item.id, { status: 'published', errorMessage: null });
+    await contentWorkflowRepository.updateItem(orgId, item.id, { status: 'published', errorMessage: null, publishedAs: mode });
     await credentialsRepository.markVerified(orgId, item.siteId);
-    log.info({ provider: stored.kind, url: result.remoteUrl }, 'article published');
+    // Etki takibi: sitede yayına giren yazı (taslağın herkese açık adresi yok, kullanıcı CMS'ten yayınlar)
+    if (mode === 'publish' && result.remoteUrl) {
+      await impactActionsRepository.record(orgId, item.siteId, { kind: 'article', sourceId: item.id, title: article.title, page: result.remoteUrl, doneAt: new Date() });
+    }
+    log.info({ provider: stored.kind, url: result.remoteUrl, mode }, 'article published');
+    // Ölçüm adı plandaki gibi; hedef her CMS olabilir (provider)
+    await productEventsRepository.record('wp_published', { orgId, props: { provider: stored.kind, kind: 'new', mode } });
   } catch (err) {
     const code = err instanceof PublishError ? err.code : 'internal';
     await publicationsRepository.update(orgId, publication.id, { error: code, attempts: publication.attempts + 1 });

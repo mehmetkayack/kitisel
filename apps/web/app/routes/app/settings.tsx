@@ -8,6 +8,7 @@ import { updateMeSchema } from '@upvine/shared';
 import type { Me } from '@upvine/shared';
 import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Field, Input, toast } from '@upvine/ui';
 import { ConnectionPanel } from '../../components/connections/connection-panel';
+import { CmsStatusCard } from '../../components/sites/cms-status';
 import { SearchConsolePanel } from '../../components/results/search-console-panel';
 import { LanguageSelect, ThemeSelect } from '../../components/preference-controls';
 import { Link, useSearchParams } from 'react-router';
@@ -119,6 +120,7 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
       ) : null}
+      {site ? <CmsStatusCard site={site} /> : null}
       {site ? (
         <Card>
           <CardHeader>

@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import type { SiteDto, TopicDto } from '@upvine/shared';
 import { Alert, Button, Card, CardContent, ChecklistCard, Skeleton } from '@upvine/ui';
 import type { ChecklistItem } from '@upvine/ui';
+import { WeeklyActions } from '../../components/opportunities/weekly-actions';
 import { PageHeader } from '../../components/page-header';
 import { ContentStatusBadge } from '../../components/sites/content-status';
 import { HealthScore } from '../../components/sites/health';
@@ -45,7 +46,7 @@ function Upcoming({ items, timeZone }: { items: TopicDto[]; timeZone: string }) 
                   <span className="font-medium text-ink">{item.title}</span>
                   {item.plannedAt ? <span className="text-sm text-ink-muted">{fmt.weekdayDate(item.plannedAt, timeZone)}</span> : null}
                 </div>
-                <ContentStatusBadge status={item.status} />
+                <ContentStatusBadge status={item.status} publishedAs={item.publishedAs} />
               </li>
             ))}
           </ul>
@@ -56,8 +57,8 @@ function Upcoming({ items, timeZone }: { items: TopicDto[]; timeZone: string }) 
 }
 
 /**
- * Ana sayfa (Bölüm 6.5 madde 4): durum şeridi → kurulum listesi → site sağlığı → sıradaki yazılar.
- * Metrik kartları (yayınlanan yazı, Google'da görünme) Search Console bağlanınca eklenecek (Faz 4).
+ * Ana sayfa (Bölüm 6.5 madde 4): durum şeridi → kurulum listesi → "Bu hafta yapılacaklar" (kurulum bitince,
+ * Search Console verisinden) → site sağlığı → sıradaki yazılar.
  */
 export default function AppHome() {
   const { t } = useTranslation('app');
@@ -103,6 +104,7 @@ export default function AppHome() {
           }
         />
       )}
+      {site?.onboardingCompleted ? <WeeklyActions site={site} /> : null}
       {site?.auditScore !== null && site?.auditScore !== undefined ? (
         <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-3">

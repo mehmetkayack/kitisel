@@ -73,7 +73,8 @@
     "review": "Onayınızı bekliyor",
     "scheduled": "Yayına hazır",
     "published": "Yayında",
-    "failed": "Sorun var"
+    "failed": "Sorun var",
+    "draft": "Sitede taslak"
   },
   "loading": "Yükleniyor…",
   "help": "Bu ne demek?",
@@ -83,6 +84,7 @@
     "legal": "Yasal",
     "pricing": "Fiyatlar",
     "freeAnalysis": "Ücretsiz analiz",
+    "developers": "Geliştiriciler",
     "about": "Hakkımızda",
     "contact": "İletişim",
     "payments": "Ödemeler, TCMB lisanslı ödeme kuruluşu PayTR altyapısıyla güvenle alınır. Kart bilgileriniz bizde saklanmaz.",

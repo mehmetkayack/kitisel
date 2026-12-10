@@ -129,6 +129,7 @@ function toTopic(item: ContentItem): TopicDto {
     source: item.keyword?.source ?? null,
     status: staleGenerating(item) ? 'failed' : item.status,
     plannedAt: item.plannedAt?.toISOString() ?? null,
+    publishedAs: item.status === 'published' ? item.publishedAs : null,
   };
 }
 
@@ -471,7 +472,7 @@ export function createContentService(deps: ContentDeps) {
         article: item.article ? await articleDto(ctx.orgId, item.article) : null,
         publication: pub,
         siteConnected: !!(await credentialsRepository.findForSite(ctx.orgId, item.siteId)),
-        publishMode: site?.publishMode ?? 'approval',
+        cmsStatus: site?.cmsStatus ?? 'draft',
       };
     },
 
@@ -501,7 +502,7 @@ export function createContentService(deps: ContentDeps) {
       if (!item.article || !['review', 'failed'].includes(item.status)) throw new AppError('invalid_state');
       const now = new Date();
       const plannedAt = item.plannedAt && item.plannedAt > now ? item.plannedAt : now;
-      await contentWorkflowRepository.updateItem(ctx.orgId, item.id, { status: 'scheduled', plannedAt, errorMessage: null, rejectReason: null });
+      await contentWorkflowRepository.updateItem(ctx.orgId, item.id, { status: 'scheduled', plannedAt, errorMessage: null, rejectReason: null, approvedAt: now });
       if (plannedAt <= now && (await credentialsRepository.findForSite(ctx.orgId, item.siteId))) {
         await jobs.enqueueContentJob('publish', { orgId: ctx.orgId, contentItemId: item.id });
       }
@@ -514,7 +515,7 @@ export function createContentService(deps: ContentDeps) {
       requireRole(ctx, EDIT_ROLES);
       const item = await loadItem(ctx, itemId);
       if (!['review', 'failed', 'scheduled'].includes(item.status)) throw new AppError('invalid_state');
-      await contentWorkflowRepository.updateItem(ctx.orgId, item.id, { status: 'rejected', rejectReason: input.reason });
+      await contentWorkflowRepository.updateItem(ctx.orgId, item.id, { status: 'rejected', rejectReason: input.reason, approvedAt: null });
       await audit(ctx, 'content.rejected', item.id, { reason: input.reason });
       return this.detail(ctx, item.id);
     },
@@ -533,7 +534,8 @@ export function createContentService(deps: ContentDeps) {
       const item = await loadItem(ctx, itemId);
       if (!item.article || item.status !== 'failed' || !item.errorMessage?.startsWith('publish_')) throw new AppError('invalid_state');
       if (!(await credentialsRepository.findForSite(ctx.orgId, item.siteId))) throw new AppError('not_connected');
-      await contentWorkflowRepository.updateItem(ctx.orgId, item.id, { status: 'scheduled', errorMessage: null, plannedAt: new Date() });
+      // "Tekrar yayınla" kullanıcının açık eylemi: onay sayılır
+      await contentWorkflowRepository.updateItem(ctx.orgId, item.id, { status: 'scheduled', errorMessage: null, plannedAt: new Date(), approvedAt: item.approvedAt ?? new Date() });
       await jobs.enqueueContentJob('publish', { orgId: ctx.orgId, contentItemId: item.id });
       return this.detail(ctx, item.id);
     },

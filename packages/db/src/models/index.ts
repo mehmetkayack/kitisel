@@ -5,7 +5,8 @@ import { Membership, Organization } from './organization';
 import { User } from './user';
 import { AiUsageLog, BrandProfile, ContentItem, ExistingPage, Keyword, Site, SiteAudit } from './site';
 import { Article, ArticleImage, ArticleRewrite, ArticleVersion, FreeAnalysis, Publication, SiteCredential } from './content';
-import { AiVisibilityCheck, AiVisibilityPrompt, GscConnection, GscDailyMetric } from './results';
+import { AiVisibilityCheck, AiVisibilityPrompt, GscConnection, GscDailyMetric, GscPageDaily, GscSyncRun, ImpactAction, Opportunity } from './results';
+import { ProductEvent } from './product-event';
 import { ContentRefresh } from './refresh';
 import { BlogPost, ContactMessage, Testimonial } from './marketing';
 import { BillingOrder } from './billing';
@@ -14,8 +15,8 @@ import { SalesLead, SalesLeadEvent, SalesSocialPost } from './sales';
 export { AuditLog, EmailVerification, Membership, Organization, PasswordReset, RefreshToken, User };
 export { AiUsageLog, BrandProfile, ContentItem, ExistingPage, Keyword, Site, SiteAudit };
 export { Article, ArticleImage, ArticleRewrite, ArticleVersion, FreeAnalysis, Publication, SiteCredential };
-export { AiVisibilityCheck, AiVisibilityPrompt, GscConnection, GscDailyMetric };
-export type { SyncStatus } from './results';
+export { AiVisibilityCheck, AiVisibilityPrompt, GscConnection, GscDailyMetric, GscPageDaily, GscSyncRun, ImpactAction, Opportunity, ProductEvent };
+export type { GscSyncKind, ImpactActionKind, OpportunityKind, OpportunityStatus, SyncStatus } from './results';
 export { ContentRefresh };
 export { BlogPost, ContactMessage, Testimonial };
 export { BillingOrder };
@@ -33,7 +34,7 @@ export type {
   ContentItemStatus,
   KeywordIntent,
   KeywordSource,
-  PublishMode,
+  CmsStatus,
   ExistingPageSource,
   PageIssue,
   PostsSyncStatus,
@@ -73,6 +74,11 @@ export function initModels(sequelize: Sequelize): void {
   ArticleRewrite.initModel(sequelize);
   GscConnection.initModel(sequelize);
   GscDailyMetric.initModel(sequelize);
+  GscPageDaily.initModel(sequelize);
+  GscSyncRun.initModel(sequelize);
+  Opportunity.initModel(sequelize);
+  ImpactAction.initModel(sequelize);
+  ProductEvent.initModel(sequelize);
   AiVisibilityPrompt.initModel(sequelize);
   AiVisibilityCheck.initModel(sequelize);
   ContentRefresh.initModel(sequelize);

@@ -5,7 +5,7 @@ import type { Locale, PlanCode, PlanSource } from '@upvine/config';
 import type { Env } from '@upvine/config/env';
 import { createPaytrProvider, fetchTcmbUsdRate } from '@upvine/billing';
 import type { CardPaymentProvider, ExchangeRate, PaymentNotification } from '@upvine/billing';
-import { auditLogsRepository, billingOrdersRepository, billingOrgRepository, organizationsRepository, usersRepository } from '@upvine/db';
+import { auditLogsRepository, billingOrdersRepository, billingOrgRepository, organizationsRepository, productEventsRepository, usersRepository } from '@upvine/db';
 import type { BillingOrder } from '@upvine/db';
 import { renderBankTransferOrder, renderPaymentReceived } from '@upvine/email';
 import type { Mailer } from '@upvine/email';
@@ -236,7 +236,14 @@ export function createBillingService(deps: BillingDeps) {
       );
       return billingOrdersRepository.findByReference(reference, t);
     });
-    if (activated) await sendReceipt(activated);
+    if (activated) {
+      await productEventsRepository.record('plan_upgraded', {
+        orgId: activated.organizationId,
+        userId: activated.userId,
+        props: { plan: activated.plan, interval: activated.interval, method: activated.method },
+      });
+      await sendReceipt(activated);
+    }
     return activated;
   }
 

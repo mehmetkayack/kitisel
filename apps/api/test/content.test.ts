@@ -250,7 +250,7 @@ describe('içerik iş akışı', () => {
     const { token, orgId, site, topic } = await setup();
     await addArticle(orgId, site.id, topic.id);
     const detail = (await api().get(`/api/v1/content/${topic.id}`).set(auth(token)).expect(200)).body as ContentDetailDto;
-    expect(detail).toMatchObject({ status: 'review', siteConnected: false, publishMode: 'approval', article: { seoScore: 82, wordCount: 1200 } });
+    expect(detail).toMatchObject({ status: 'review', siteConnected: false, cmsStatus: 'draft', article: { seoScore: 82, wordCount: 1200 } });
     expect(detail.article?.cover?.dataUrl.startsWith('data:image/webp;base64,')).toBe(true);
 
     const rejected = await api().post(`/api/v1/content/${topic.id}/reject`).set(auth(token)).send({ reason: 'too_generic' }).expect(200);
@@ -261,6 +261,7 @@ describe('içerik iş akışı', () => {
     ctx.jobs.clear();
     const approved = await api().post(`/api/v1/content/${topic.id}/approve`).set(auth(token)).expect(200);
     expect(approved.body.status).toBe('scheduled');
+    expect((await contentWorkflowRepository.findItem(orgId, topic.id))?.approvedAt).toBeInstanceOf(Date);
     expect(ctx.jobs.all).toEqual([{ queue: 'content', name: 'publish', data: { orgId, contentItemId: topic.id } }]);
 
     const html = await api().get(`/api/v1/content/${topic.id}/download?format=html`).set(auth(token)).expect(200);

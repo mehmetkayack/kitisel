@@ -110,7 +110,14 @@ function YAxis({ ticks, y, width, format }: { ticks: number[]; y: (v: number) =>
  * Tek serili çizgi grafik (zaman içinde değişim): 2 px çizgi, %10 alan dolgusu, son noktada işaret.
  * İşaretçi ya da ok tuşlarıyla en yakın noktaya dikey imleç + ipucu. Tablo görünümü her zaman var.
  */
-export function LineChart({ points, title, summary, formatValue, tableLabel, columnLabel, valueLabel, height = 200, className }: ChartBaseProps) {
+export interface ChartMarker {
+  /** İşaretlenen noktanın sırası (ör. değişiklik günü) */
+  index: number;
+  /** Çizginin üstünde kısa etiket */
+  label: string;
+}
+
+export function LineChart({ points, title, summary, formatValue, tableLabel, columnLabel, valueLabel, height = 200, className, marker }: ChartBaseProps & { marker?: ChartMarker }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [active, setActive] = useState<number | null>(null);
   const titleId = useId();
@@ -166,6 +173,25 @@ export function LineChart({ points, title, summary, formatValue, tableLabel, col
           >
             <YAxis ticks={ticks} y={y} width={width} format={formatValue} />
             {area ? <path d={area} className="fill-primary/10" /> : null}
+            {marker && points[marker.index] ? (
+              <g aria-hidden>
+                <line x1={x(marker.index)} x2={x(marker.index)} y1={PAD.top} y2={PAD.top + innerH} className="stroke-ink" strokeWidth={1} strokeDasharray="4 3" />
+                {(() => {
+                  // Etiket çizginin sağında (sağ yarıda solunda); seri çizgisinin üstünde okunabilsin diye zeminli
+                  const right = marker.index <= (points.length - 1) / 2;
+                  const w = marker.label.length * 6.5 + 8;
+                  const x0 = right ? x(marker.index) + 4 : x(marker.index) - 4 - w;
+                  return (
+                    <>
+                      <rect x={x0} y={PAD.top + 14} width={w} height={16} rx={4} className="fill-surface stroke-border" strokeWidth={1} />
+                      <text x={x0 + w / 2} y={PAD.top + 26} textAnchor="middle" className="fill-ink text-[11px] font-medium">
+                        {marker.label}
+                      </text>
+                    </>
+                  );
+                })()}
+              </g>
+            ) : null}
             {line ? <path d={line} fill="none" className="stroke-primary" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" /> : null}
             {labelIdx.map((i) => (
               <text key={i} x={x(i)} y={height - 8} textAnchor={i === 0 ? 'start' : i === last ? 'end' : 'middle'} className="fill-ink-muted text-[11px]" aria-hidden>

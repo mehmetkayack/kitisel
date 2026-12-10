@@ -1,19 +1,26 @@
 import { AIError, visibilityAnswerPrompt, visibilityAnswerSystem, visibilityQuestionsOutputSchema, visibilityQuestionsPrompt, visibilityQuestionsSystem } from '@upvine/ai';
 import type { Source } from '@upvine/ai';
 import { CONTENT_LANGUAGES } from '@upvine/config';
-import { brandProfilesRepository, gscConnectionsRepository, gscMetricsRepository, newId, sitesNeedingTopics, sitesRepository, visibilityRepository } from '@upvine/db';
-import type { GscRowInput } from '@upvine/db';
+import { brandProfilesRepository, gscConnectionsRepository, gscMetricsRepository, gscSyncRunsRepository, newId, sitesNeedingTopics, sitesRepository, visibilityRepository } from '@upvine/db';
+import type { GscPageRowInput, GscRowInput } from '@upvine/db';
 import { decryptJson } from '@upvine/publishers';
-import { refreshSearchConsoleToken, SearchConsoleClient, SearchConsoleError } from '@upvine/seo';
-import type { GoogleOAuthConfig } from '@upvine/seo';
+import { foldText, refreshSearchConsoleToken, SearchConsoleClient, SearchConsoleError } from '@upvine/seo';
+import type { GoogleOAuthConfig, SearchAnalyticsRow } from '@upvine/seo';
 import type { SiteJobData } from '@upvine/shared';
 import { SITE_JOBS } from '@upvine/shared';
+import { computeOpportunities } from './opportunity-jobs';
 import { RetryableJobError } from './site-jobs';
 import type { JobDeps, JobRun } from './site-jobs';
 
-/** İlk eşitlemede geriye dönük gün sayısı; sonrakilerde Search Console'un geç kesinleşen son günleri yenilenir. */
+/**
+ * Sayfa + sorgu kırılımı ilk eşitlemede bu kadar gün (fırsatlar için son 28 + önceki 28 gün yeter); sonrakilerde
+ * Search Console'un geç kesinleşen son günleri yenilenir. Günlük toplam ve sayfa toplamı 16 ay geriye gider.
+ */
 export const GSC_BACKFILL_DAYS = 90;
 const GSC_REFRESH_DAYS = 10;
+export const GSC_HISTORY_MONTHS = 16;
+/** Geçmiş parça parça çekilir (bellek: 1 GB sunucu) */
+const HISTORY_CHUNK_DAYS = 31;
 /** Yapay zekânın ürettiği soru sayısı (Bölüm 7.12: 10-20) */
 export const VISIBILITY_QUESTION_COUNT = 12;
 const EXCERPT_CHARS = 600;
@@ -26,9 +33,20 @@ export function googleConfig(env: JobDeps['env']): GoogleOAuthConfig | null {
   return { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET, redirectUri: env.GOOGLE_GSC_REDIRECT_URI };
 }
 
+/** 16 ay önce (Search Console'un tuttuğu en eski veri) */
+export function historyStart(now: Date): string {
+  return day(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - GSC_HISTORY_MONTHS, now.getUTCDate())));
+}
+
+const totalRow = (r: SearchAnalyticsRow): GscRowInput => ({ date: r.keys[0]!, page: '', query: '', clicks: r.clicks, impressions: r.impressions, ctr: r.ctr, position: r.position });
+const pageRow = (r: SearchAnalyticsRow): GscPageRowInput => ({ date: r.keys[0]!, page: r.keys[1] ?? '', clicks: r.clicks, impressions: r.impressions, ctr: r.ctr, position: r.position });
+const plusDays = (date: string, n: number) => day(addDays(new Date(`${date}T00:00:00Z`), n));
+
 /**
- * Search Console eşitlemesi (Bölüm 7.11): günlük toplamlar + sayfa/sorgu kırılımı. İlk seferde 90 gün,
- * sonra son 10 gün (veri geç kesinleşir). Token iptal edildiyse kullanıcı yeniden bağlanmalı.
+ * Search Console eşitlemesi (plan 1.1). Önce yakın dönem (ilk seferde 90 gün, sonra son 10 gün): günlük toplam,
+ * sayfa toplamı, sayfa + sorgu. Bitince fırsatlar hesaplanır: kullanıcı ilk listeyi geçmişi beklemeden görür.
+ * Sonra 16 aylık geçmiş (günlük toplam + sayfa toplamı) bir kez, parça parça; yarıda kalırsa sonraki eşitlemede
+ * yeniden denenir. Her tur `gsc_sync_runs`'a yazılır. Token iptal edildiyse kullanıcı yeniden bağlanmalı.
  */
 export async function syncSearchConsole(deps: JobDeps, data: SiteJobData, run: JobRun, now = new Date()): Promise<void> {
   const { orgId, siteId } = data;
@@ -37,29 +55,35 @@ export async function syncSearchConsole(deps: JobDeps, data: SiteJobData, run: J
   if (!conn) return;
   const fail = (code: string) => gscConnectionsRepository.update(orgId, siteId, { syncStatus: 'failed', syncError: code });
   const cfg = googleConfig(deps.env);
-  if (!conn.property) return void (await fail('no_property'));
+  const property = conn.property;
+  if (!property) return void (await fail('no_property'));
   if (!cfg) return void (await fail('rejected'));
   await gscConnectionsRepository.update(orgId, siteId, { syncStatus: 'running', syncError: null });
 
+  const endDate = day(addDays(now, -1));
+  const startDate = day(addDays(now, -(conn.lastSyncedAt ? GSC_REFRESH_DAYS : GSC_BACKFILL_DAYS)));
+  const syncRun = await gscSyncRunsRepository.start(orgId, siteId, conn.lastSyncedAt ? 'daily' : 'initial', startDate, endDate);
+  let client: SearchConsoleClient;
   try {
     const { refreshToken } = decryptJson<{ refreshToken: string }>(
       { ciphertext: conn.ciphertext, iv: conn.iv, authTag: conn.authTag, keyVersion: conn.keyVersion },
       { [deps.env.ENCRYPTION_KEY_VERSION]: deps.env.ENCRYPTION_KEY },
     );
-    const client = new SearchConsoleClient(deps.http, await refreshSearchConsoleToken(deps.http, cfg, refreshToken));
-    const endDate = day(addDays(now, -1));
-    const startDate = day(addDays(now, -(conn.lastSyncedAt ? GSC_REFRESH_DAYS : GSC_BACKFILL_DAYS)));
-
-    const totals = await client.query(conn.property, { startDate, endDate, dimensions: ['date'] });
-    const detail = await client.queryAll(conn.property, { startDate, endDate, dimensions: ['date', 'page', 'query'] });
-    const rows: GscRowInput[] = [
-      ...totals.map((r) => ({ date: r.keys[0]!, page: '', query: '', clicks: r.clicks, impressions: r.impressions, ctr: r.ctr, position: r.position })),
+    client = new SearchConsoleClient(deps.http, await refreshSearchConsoleToken(deps.http, cfg, refreshToken));
+    const range = { startDate, endDate };
+    const totals = await client.query(property, { ...range, dimensions: ['date'] });
+    const pages = await client.queryAll(property, { ...range, dimensions: ['date', 'page'] });
+    const detail = await client.queryAll(property, { ...range, dimensions: ['date', 'page', 'query'] });
+    await gscMetricsRepository.upsertMany(orgId, siteId, [
+      ...totals.map(totalRow),
       ...detail.map((r) => ({ date: r.keys[0]!, page: r.keys[1] ?? '', query: r.keys[2] ?? '', clicks: r.clicks, impressions: r.impressions, ctr: r.ctr, position: r.position })),
-    ];
-    await gscMetricsRepository.upsertMany(orgId, siteId, rows);
+    ]);
+    await gscMetricsRepository.upsertPageDaily(orgId, siteId, pages.map(pageRow));
     await gscConnectionsRepository.update(orgId, siteId, { syncStatus: 'done', syncError: null, lastSyncedAt: now });
-    log.info({ days: totals.length, rows: detail.length, startDate, endDate }, 'search console synced');
+    await gscSyncRunsRepository.finish(orgId, syncRun.id, { rows: totals.length + pages.length + detail.length });
+    log.info({ days: totals.length, pages: pages.length, rows: detail.length, startDate, endDate }, 'search console synced');
   } catch (err) {
+    await gscSyncRunsRepository.finish(orgId, syncRun.id, { rows: 0, error: err instanceof SearchConsoleError ? err.code : 'internal' });
     if (err instanceof SearchConsoleError) {
       if (err.retryable && !run.finalAttempt) throw new RetryableJobError(err.code);
       log.warn({ err }, 'search console sync failed');
@@ -67,18 +91,45 @@ export async function syncSearchConsole(deps: JobDeps, data: SiteJobData, run: J
     }
     throw err;
   }
+
+  await opportunitiesSafely(deps, orgId, siteId, now);
+  if (conn.backfilledAt) return;
+
+  // 16 aylık geçmiş: hata eşitlemeyi bozmaz, sonraki turda yeniden denenir.
+  const historyFrom = historyStart(now);
+  const historyTo = plusDays(startDate, -1);
+  const backfill = await gscSyncRunsRepository.start(orgId, siteId, 'backfill', historyFrom, historyTo);
+  let rows = 0;
+  try {
+    for (let from = historyFrom; from <= historyTo; from = plusDays(from, HISTORY_CHUNK_DAYS)) {
+      const to = [plusDays(from, HISTORY_CHUNK_DAYS - 1), historyTo].sort()[0]!;
+      const totals = await client.query(property, { startDate: from, endDate: to, dimensions: ['date'] });
+      const pages = await client.queryAll(property, { startDate: from, endDate: to, dimensions: ['date', 'page'] });
+      await gscMetricsRepository.upsertMany(orgId, siteId, totals.map(totalRow));
+      await gscMetricsRepository.upsertPageDaily(orgId, siteId, pages.map(pageRow));
+      rows += totals.length + pages.length;
+    }
+    await gscConnectionsRepository.update(orgId, siteId, { backfilledAt: new Date() });
+    await gscSyncRunsRepository.finish(orgId, backfill.id, { rows });
+    log.info({ rows, from: historyFrom, to: historyTo }, 'search console history synced');
+    // Mevsimsellik için geçen yılın verisi artık var
+    await opportunitiesSafely(deps, orgId, siteId, now);
+  } catch (err) {
+    await gscSyncRunsRepository.finish(orgId, backfill.id, { rows, error: err instanceof SearchConsoleError ? err.code : 'internal' });
+    log.warn({ err }, 'search console history sync failed');
+  }
 }
 
-/** Karşılaştırma için: küçük harf, aksansız, Türkçe İ/ı dahil. */
-export function foldText(text: string): string {
-  return text
-    .replace(/İ/g, 'i')
-    .replace(/I/g, 'i')
-    .replace(/ı/g, 'i')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '');
+async function opportunitiesSafely(deps: JobDeps, orgId: string, siteId: string, now: Date): Promise<void> {
+  try {
+    await computeOpportunities(deps, orgId, siteId, now);
+  } catch (err) {
+    deps.logger.error({ err, siteId }, 'opportunities failed');
+  }
 }
+
+/** Karşılaştırma için: küçük harf, aksansız, Türkçe İ/ı dahil (fırsat motoruyla aynı). */
+export { foldText };
 
 /**
  * Cevapta marka anıldı mı: marka adı ya da alan adı geçiyor mu. Alan adının uzantısız kökü (ör.

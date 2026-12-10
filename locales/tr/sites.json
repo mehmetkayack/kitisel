@@ -147,15 +147,15 @@
   "publishing": {
     "title": "Ne zaman yayınlayalım?",
     "body": "Yazılarınızı seçtiğiniz günlere ve saate göre planlarız.",
-    "mode": "Yayından önce",
+    "mode": "Onayladığınız yazılar sitenizde",
     "modes": {
-      "approval": {
-        "label": "Her yazıyı ben onaylayayım",
-        "hint": "Önerilir. Bir yazı incelemenize hazır olduğunda size e-posta göndeririz."
+      "draft": {
+        "label": "Taslak olarak açılsın",
+        "hint": "Önerilir. Yazı planlanan tarihte sitenize taslak olarak gönderilir; son kontrolü yapıp kendi panelinizden yayınlarsınız."
       },
-      "auto": {
-        "label": "Otomatik yayınla",
-        "hint": "Kalite kontrolümüzden geçen yazılar planlanan zamanda yayına girer."
+      "publish": {
+        "label": "Planlanan tarihte yayınlansın",
+        "hint": "Onayladığınız yazı planlanan tarihte doğrudan yayına girer."
       }
     },
     "days": "Yayın günleri",
@@ -163,7 +163,8 @@
     "time": "Saat",
     "timezone": "Saat dilimi: {{zone}}",
     "newSiteNote": "Yeni sitelerde ilk ay haftada en fazla 3 yazı yayınlarız. Çok hızlı yayın Google'a doğal görünmeyebilir.",
-    "finish": "Kurulumu tamamla"
+    "finish": "Kurulumu tamamla",
+    "approvalNote": "Her yazı önce onayınıza gelir; onaylamadığınız hiçbir yazı sitenize gönderilmez. Yazı incelemeye hazır olduğunda e-posta göndeririz."
   },
   "health": {
     "title": "Site sağlığı",
@@ -360,7 +361,8 @@
       "articles": "Yazılarım",
       "keywords": "Anahtar kelimeler",
       "health": "Site sağlığı",
-      "ai": "AI görünürlük"
+      "ai": "AI görünürlük",
+      "impact": "Etki"
     }
   },
   "home": {
@@ -673,5 +675,172 @@
       "stalled": "Ölçüm yarıda kaldı. \"Şimdi yeniden ölç\" ile yeniden başlatın.",
       "internal": "Ölçüm sırasında bir sorun oldu. Biraz sonra tekrar deneyin."
     }
+  },
+  "opportunities": {
+    "title": "Bu hafta yapılacaklar",
+    "description": "Search Console verinize göre en çok tıklama getirecek işler, önem sırasıyla.",
+    "period": "Son 28 gün: {{from}} – {{to}}",
+    "totalOpen": "Toplam açık fırsat: {{total}}",
+    "historyPending": "16 aylık geçmişiniz yükleniyor. Bitince düşüşleri geçen yılla da karşılaştıracağız.",
+    "estimate": "Ayda ~{{clicks}} ek tıklama",
+    "estimateNote": "Tahmini",
+    "effortLabel": "Efor: {{effort}}",
+    "effort": {
+      "1": "birkaç dakika",
+      "2": "kısa",
+      "3": "orta",
+      "4": "uzun",
+      "5": "büyük iş"
+    },
+    "why": "Neden bunu görüyorum?",
+    "seasonal": "Mevsimsel olabilir: geçen yıl aynı dönemde de %{{drop}} düşmüştü.",
+    "newPage": "Yeni sayfa",
+    "types": {
+      "striking_distance": {
+        "label": "Neredeyse kazanılmış",
+        "title": "“{{query}}” aramasında {{position}}. sıradasınız",
+        "why": "Son 28 günde bu sayfa aşağıdaki aramalarda {{min}} ile {{max}}. sıra arasında ve her biri en az {{minImpressions}} gösterim aldı. Tahmini kazanç, 3. sıraya çıkarsa sitenizin o sıradaki tıklama oranıyla (%{{targetCtr}}) hesaplandı.",
+        "step1": "Aramayı başlığa ya da bir ara başlığa (H2) doğal biçimde ekleyin.",
+        "step2": "Aramanın sorusunu doğrudan cevaplayan bir bölüm yazın.",
+        "step3": "Sitenizin ilgili diğer sayfalarından bu sayfaya bağlantı verin."
+      },
+      "low_ctr": {
+        "label": "Az tıklanıyor",
+        "title": "“{{query}}” aramasında görünüyorsunuz ama az tıklanıyorsunuz",
+        "why": "Bu aramalarda ilk 10 sonuç içindesiniz ama tıklama oranınız, sitenizin aynı sıradaki sayfalarının oranının yarısından az. Beklenen oran sektör ortalamasından değil, sitenizin kendi verisinden.",
+        "step1": "Sayfa başlığını (title) aramayı karşılayacak biçimde yeniden yazın.",
+        "step2": "Meta açıklamada aranan cevabı ya da faydayı ilk cümlede söyleyin.",
+        "step3": "Birkaç hafta sonra tıklama oranını yeniden kontrol edin."
+      },
+      "decay": {
+        "label": "Tıklama kaybediyor",
+        "title": "{{page}} sayfasının tıklamaları %{{drop}} düştü",
+        "why": "Son 28 günde {{clicks}} tıklama, önceki 28 günde {{previousClicks}} tıklama. En az %{{minDrop}} düşen ve önceki dönemde en az {{minPreviousClicks}} tıklama alan sayfaları gösteriyoruz.",
+        "step1": "Sıra kaybettiğiniz aramalara bakın; içerik eskimiş ya da eksik olabilir.",
+        "step2": "Bilgileri, tarihleri ve örnekleri güncelleyin; eksik soruları cevaplayın.",
+        "step3": "Güncellemeden sonra yayın tarihini yenileyin ve iç bağlantıları kontrol edin."
+      },
+      "cannibalization": {
+        "label": "Sayfalar yarışıyor",
+        "title": "“{{query}}” için {{pages}} sayfanız birbiriyle yarışıyor",
+        "why": "Bu aramada birden fazla sayfanız gösterim alıyor ve ikinci sayfanın gösterim payı en az %{{minShare}}. Google hangi sayfayı göstereceğine karar veremediğinde ikisi de geride kalabilir. Marka aramaları hariçtir.",
+        "step1": "Aramaya en iyi cevap veren sayfayı ana sayfa olarak seçin.",
+        "step2": "Diğer sayfayı ya ana sayfayla birleştirip 301 yönlendirin ya da farklı bir niyete (soruya) kaydırın.",
+        "step3": "Diğer sayfadan ana sayfaya bu aramayla ilgili bir bağlantı verin."
+      },
+      "content_gap": {
+        "label": "İçerik boşluğu",
+        "title": "“{{query}}” için ayrı bir sayfanız yok",
+        "why": "Bu aramalar son 28 günde toplam {{impressions}} gösterim aldı ama hiçbir sayfanızın başlığında geçmiyor ve ortalama {{minPosition}}. sıranın gerisindesiniz. Benzer aramalar tek fırsatta toplandı.",
+        "step1": "Bu konuyu ana konu alan yeni bir yazı planlayın.",
+        "step2": "Listelenen aramaları yazının ara başlıklarında cevaplayın.",
+        "step3": "Yayınladıktan sonra ilgili sayfalarınızdan yeni yazıya bağlantı verin."
+      }
+    },
+    "columns": {
+      "query": "Arama",
+      "impressions": "Gösterim",
+      "clicks": "Tıklama",
+      "position": "Sıra",
+      "previousPosition": "Önceki sıra",
+      "ctr": "Tıklama oranı",
+      "expectedCtr": "Beklenen oran",
+      "clicksLost": "Kaybedilen tıklama",
+      "page": "Sayfa",
+      "share": "Gösterim payı"
+    },
+    "actions": {
+      "do": "Yap",
+      "later": "Sonra",
+      "dismiss": "Alakasız",
+      "done": "Yaptım"
+    },
+    "doDialog": {
+      "title": "Ne yapmalı?",
+      "openRefresh": "Güncelleme önerisi al",
+      "addTopic": "Konu olarak ekle",
+      "openPage": "Sayfayı aç",
+      "doneNote": "İşi bitirince “Yaptım” deyin. Tarihini kaydediyoruz: değişikliğin etkisini önceki dönemle karşılaştırabilmek için."
+    },
+    "dismissDialog": {
+      "title": "Bu öneri neden alakasız?",
+      "description": "Cevabınız önerileri sitenize göre ayarlamamıza yardım eder. Öneri listeden kalkar.",
+      "submit": "Gizle",
+      "reasons": {
+        "not_relevant": "İşimle ilgili değil",
+        "already_done": "Zaten yaptım",
+        "wrong_data": "Veri yanlış görünüyor",
+        "not_now": "Şu an önceliğim değil",
+        "other": "Başka bir sebep"
+      }
+    },
+    "toasts": {
+      "snoozed": "7 gün sonra yeniden göstereceğiz.",
+      "dismissed": "Öneri gizlendi.",
+      "done": "Tamamlandı olarak kaydedildi.",
+      "topicAdded": "Konu takvime eklendi.",
+      "undo": "Geri al"
+    },
+    "states": {
+      "notConnected": {
+        "title": "Search Console’u bağlayın",
+        "body": "Hangi sayfanın hangi aramada neye ihtiyacı olduğunu Search Console verinizden çıkarırız. Bağlantı sadece okuma izni ister.",
+        "action": "Search Console’u bağla"
+      },
+      "syncing": {
+        "title": "Verileriniz analiz ediliyor",
+        "body": "Son 90 günün verisini çekiyoruz. İlk liste genellikle birkaç dakika içinde hazır olur."
+      },
+      "insufficient": {
+        "title": "Henüz yeterli veri yok",
+        "body": "Son 28 günde sitenizin Google’daki gösterimi analiz için çok az. Yazılar yayınlanıp görünmeye başladıkça öneriler burada belirir."
+      },
+      "empty": {
+        "title": "Bu hafta acil bir iş yok",
+        "body": "Verinizde şu an öne çıkan bir fırsat bulamadık. Her gün yeniden bakıyoruz."
+      }
+    }
+  },
+  "cmsStatus": {
+    "title": "Yayın şekli",
+    "body": "Onayladığınız yazılar sitenize nasıl gönderilsin?",
+    "saved": "Kaydedildi."
+  },
+  "impact": {
+    "title": "Kitisel ile yaptığınız değişikliklerin etkisi",
+    "perMonth": "{{value}} tıklama/ay",
+    "summaryMeasured": "Ölçümü tamamlanan değişiklik: {{count}}. Fark, sitenin geri kalanındaki değişim ayıklanarak hesaplandı.",
+    "summaryMeasuring": "Ölçülmekte olan değişiklik: {{count}}. Sıradaki sonuç {{days}} gün sonra.",
+    "method": "Rakamlar sadece Google Search Console'dan. Değişiklikten önceki 28 gün, sonraki 28, 60 ve 90 günle karşılaştırılır; aynı dönemde sitenin geri kalanındaki artış ya da düşüş ayıklanır. Son veri: {{date}}.",
+    "listLabel": "Değişiklikler",
+    "kinds": {
+      "opportunity": "Fırsat",
+      "article": "Yeni yazı",
+      "refresh": "Güncelleme"
+    },
+    "doneOn": "{{date}} tarihinde yapıldı",
+    "measuredOver": "{{days}} günlük ölçüm, aylık",
+    "measuring": "Ölçülüyor, {{days}} gün kaldı",
+    "noBaseline": "Önceki 28 günün verisi yok; karşılaştırılamıyor.",
+    "details": "Ayrıntılar",
+    "explain": "Değişiklikten önceki 28 günde {{before}} tıklama. Sitenin geri kalanı aynı dönemde {{site}} değişti; buna göre beklenen {{expected}} tıklama/ay, gerçekleşen {{actual}} tıklama/ay.",
+    "explainNew": "Yeni yazı, önceki dönemi yok. Yayından sonra ayda {{clicks}} tıklama getiriyor.",
+    "tableCaption": "Ölçüm dönemlerine göre önce ve sonra (aylık)",
+    "columns": {
+      "window": "Ölçüm",
+      "clicks": "Tıklama (aylık)",
+      "impressions": "Gösterim (aylık)",
+      "position": "Ort. sıra",
+      "gain": "Site trendine göre fark"
+    },
+    "window": "{{days}} gün",
+    "chartTitle": "Sayfanın günlük tıklaması",
+    "chartSummary": "Değişiklik {{date}} tarihinde yapıldı. Çizgi önceki ve sonraki günlük tıklamayı gösterir.",
+    "chartMarker": "Değişiklik",
+    "connectTitle": "Değişikliklerinizin etkisini görün",
+    "connectBody": "Search Console'u bağlayın; Kitisel ile yaptığınız her değişikliğin öncesini ve sonrasını Google verisiyle karşılaştıralım.",
+    "emptyTitle": "Henüz ölçülecek değişiklik yok",
+    "emptyBody": "Bu hafta yapılacaklardan bir işi tamamladığınızda, Kitisel'in yazdığı bir yazı sitenizde yayına girdiğinde ya da bir güncelleme önerisini uyguladığınızda önce ve sonra sonuçları burada görünür.",
+    "emptyAction": "Bu hafta yapılacaklara git"
   }
 }

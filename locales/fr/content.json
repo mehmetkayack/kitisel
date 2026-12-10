@@ -104,7 +104,11 @@
     "scheduledNotConnected": "Validé. Votre site n’est pas connecté : téléchargez l’article et publiez-le vous-même, ou connectez votre site.",
     "published": "Publié sur votre site.",
     "viewLive": "Voir sur votre site",
-    "rejected": "Vous avez refusé cet article."
+    "rejected": "Vous avez refusé cet article.",
+    "scheduledConnectedDraft": "Validé. Il sera envoyé sur votre site en brouillon le {{date}}.",
+    "scheduledNowDraft": "Validé. Envoi en brouillon sur votre site en cours.",
+    "publishedDraft": "Créé en brouillon sur votre site. Relisez-le et publiez-le depuis votre propre tableau de bord.",
+    "openDraft": "Ouvrir le brouillon"
   },
   "seoChecks": {
     "keyword_in_title": "Mot-clé principal dans le titre",

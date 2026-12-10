@@ -1,6 +1,6 @@
 import { orgFeatures, quotaPeriodStart } from '@upvine/config';
 import type { Env } from '@upvine/config/env';
-import { auditLogsRepository, credentialsRepository, existingPagesRepository, gscMetricsRepository, organizationsRepository, refreshesRepository } from '@upvine/db';
+import { auditLogsRepository, credentialsRepository, existingPagesRepository, gscMetricsRepository, impactActionsRepository, organizationsRepository, productEventsRepository, refreshesRepository } from '@upvine/db';
 import type { ContentRefresh, ExistingPage } from '@upvine/db';
 import { createPublisher, CredentialKeyError, decryptJson, PublishError } from '@upvine/publishers';
 import type { Publisher, StoredCredentials } from '@upvine/publishers';
@@ -189,9 +189,12 @@ export function createRefreshService({ env, jobs, http }: RefreshDeps) {
         if (current.raw !== refresh.original.raw) throw new AppError('post_changed');
       }
       await write(publisher, refresh.remoteId, { title: refresh.suggestion.title, content: refresh.suggestion.html });
-      await refreshesRepository.update(ctx.orgId, refresh.id, { status: 'applied', appliedAt: new Date() });
+      const appliedAt = new Date();
+      await refreshesRepository.update(ctx.orgId, refresh.id, { status: 'applied', appliedAt });
+      await impactActionsRepository.record(ctx.orgId, siteId, { kind: 'refresh', sourceId: refresh.id, title: refresh.suggestion.title, page: page.url, doneAt: appliedAt });
       await reaudit(ctx, page, refresh.suggestion.title, refresh.suggestion.html, refresh.original.metaDescription);
       await audit(ctx, 'post.refresh_applied', refresh, { scoreBefore: refresh.scoreBefore, scoreAfter: refresh.scoreAfter });
+      await productEventsRepository.record('wp_published', { orgId: ctx.orgId, userId: ctx.userId, props: { kind: 'update' } });
       return this.detail(ctx, siteId, refresh.id);
     },
 
@@ -203,6 +206,7 @@ export function createRefreshService({ env, jobs, http }: RefreshDeps) {
       const publisher = await publisherFor(ctx, siteId);
       await write(publisher, refresh.remoteId, { title: refresh.original.rawTitle ?? refresh.original.title, content: refresh.original.raw });
       await refreshesRepository.update(ctx.orgId, refresh.id, { status: 'reverted', revertedAt: new Date() });
+      await impactActionsRepository.remove(ctx.orgId, siteId, 'refresh', refresh.id);
       await reaudit(ctx, page, refresh.original.title, refresh.original.html, refresh.original.metaDescription);
       await audit(ctx, 'post.refresh_reverted', refresh);
       return this.detail(ctx, siteId, refresh.id);

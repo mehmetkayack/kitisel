@@ -271,7 +271,7 @@ export default function ContentDetailPage() {
         {t('detail.back')}
       </Link>
       <div className="flex flex-wrap items-center gap-3">
-        <ContentStatusBadge status={d.status} />
+        <ContentStatusBadge status={d.status} publishedAs={d.publishedAs} />
         {d.plannedAt ? <span className="text-sm text-ink-muted">{t('detail.plannedFor', { date: fmt.weekdayDate(d.plannedAt, tz) })}</span> : null}
       </div>
       {!article ? <h1 className="text-2xl font-bold text-ink sm:text-3xl">{d.title}</h1> : null}
@@ -330,28 +330,34 @@ export default function ContentDetailPage() {
   } else if (d.status === 'planned' && d.errorMessage === 'quota_exceeded') {
     statusAlert = <Alert tone="warning">{t('notWritten.quotaFull')}</Alert>;
   } else if (d.status === 'published') {
+    // Taslak: CMS'te açılır ve kullanıcı kendi panelinden yayınlar (Kitisel onaysız yayın yapmaz)
+    const draft = d.publishedAs === 'draft';
     statusAlert = (
       <Alert
-        tone="success"
+        tone={draft ? 'info' : 'success'}
         action={
           d.publication?.remoteUrl ? (
             <Button asChild variant="secondary">
               <a href={d.publication.remoteUrl} target="_blank" rel="noopener noreferrer">
                 <ExternalLink aria-hidden />
-                {t('status.viewLive')}
+                {t(draft ? 'status.openDraft' : 'status.viewLive')}
               </a>
             </Button>
           ) : undefined
         }
       >
-        {t('status.published')}
+        {t(draft ? 'status.publishedDraft' : 'status.published')}
       </Alert>
     );
   } else if (d.status === 'scheduled') {
     const now = !d.plannedAt || Date.parse(d.plannedAt) <= Date.now();
     statusAlert = (
       <Alert tone="info">
-        {!d.siteConnected ? t('status.scheduledNotConnected') : now ? t('status.scheduledNow') : t('status.scheduledConnected', { date: fmt.weekdayDate(d.plannedAt!, tz) })}
+        {!d.siteConnected
+          ? t('status.scheduledNotConnected')
+          : now
+            ? t(d.cmsStatus === 'draft' ? 'status.scheduledNowDraft' : 'status.scheduledNow')
+            : t(d.cmsStatus === 'draft' ? 'status.scheduledConnectedDraft' : 'status.scheduledConnected', { date: fmt.weekdayDate(d.plannedAt!, tz) })}
       </Alert>
     );
   } else if (d.status === 'rejected') {

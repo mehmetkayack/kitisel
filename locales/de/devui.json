@@ -97,6 +97,7 @@
     "date": "Datum",
     "value": "Wert",
     "day": "Tag {{value}}",
-    "week": "Woche {{value}}"
+    "week": "Woche {{value}}",
+    "marker": "Änderung"
   }
 }

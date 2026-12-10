@@ -203,6 +203,11 @@
     "title": "Siz uyurken, <accent>Kit çalışır.</accent>",
     "body": "Sitenizin ücretsiz analiziyle başlayın. 60 saniyede ilk konu önerileriniz hazır."
   },
+  "developers": {
+    "metaTitle": "Geliştirici rehberi: WordPress, Ghost, Shopify, Webflow, Wix ve webhook · Kitisel",
+    "metaDescription": "Kitisel'i sitenize bağlayın: her platform için adım adım kurulum, webhook istek biçimi ve imza doğrulama örnekleri.",
+    "onThisPage": "Bu sayfada"
+  },
   "legal": {
     "title": "Yasal belgeler",
     "englishOnly": "Bu belge şu an İngilizce ve Türkçe sunuluyor. İngilizce sürümünü görüyorsunuz.",

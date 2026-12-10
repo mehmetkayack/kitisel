@@ -97,6 +97,7 @@
     "date": "Tarih",
     "value": "Değer",
     "day": "{{value}}. gün",
-    "week": "{{value}}. hafta"
+    "week": "{{value}}. hafta",
+    "marker": "Değişiklik"
   }
 }

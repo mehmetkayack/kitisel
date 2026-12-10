@@ -26,7 +26,7 @@ type SitePatch = Partial<
     | 'extraLanguages'
     | 'cmsType'
     | 'connectionStatus'
-    | 'publishMode'
+    | 'cmsStatus'
     | 'postsPerWeek'
     | 'publishDays'
     | 'publishTime'

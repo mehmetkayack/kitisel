@@ -10,6 +10,7 @@ import {
   membershipsRepository,
   normalizeTerm,
   organizationsRepository,
+  productEventsRepository,
   siteAuditsRepository,
   sitesRepository,
   visibilityRepository,
@@ -157,6 +158,7 @@ export function createResultsService({ env, jobs, http }: ResultsDeps) {
         const enc = encryptJson({ refreshToken: tokens.refreshToken }, env.ENCRYPTION_KEY, env.ENCRYPTION_KEY_VERSION);
         await gscConnectionsRepository.save(ctx.orgId, site.id, { googleEmail: tokens.email, property, properties, ...enc });
         await audit(ctx, 'search_console.connected', site.id, { property });
+        await productEventsRepository.record('gsc_connected', { orgId: ctx.orgId, userId: ctx.userId, props: { propertyMatched: !!property } });
         if (!property) return 'pick';
         await enqueueSync(ctx, site.id);
         return 'connected';
@@ -172,7 +174,8 @@ export function createResultsService({ env, jobs, http }: ResultsDeps) {
       const conn = await gscConnectionsRepository.findForSite(ctx.orgId, siteId);
       if (!conn) throw new AppError('gsc_not_connected');
       if (!conn.properties.includes(property)) throw new AppError('validation_failed', { fields: [{ path: 'property', message: 'validation.required' }] });
-      await gscConnectionsRepository.update(ctx.orgId, siteId, { property, lastSyncedAt: null });
+      // Başka mülk: yakın dönem ve 16 aylık geçmiş baştan
+      await gscConnectionsRepository.update(ctx.orgId, siteId, { property, lastSyncedAt: null, backfilledAt: null, opportunitiesAt: null });
       await audit(ctx, 'search_console.property_selected', siteId, { property });
       await enqueueSync(ctx, siteId);
       return this.searchConsole(ctx, siteId);

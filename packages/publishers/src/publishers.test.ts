@@ -94,7 +94,8 @@ describe('WordPress', () => {
   it('medya yükler, alt metni yazar, öne çıkan görselli yazı oluşturur', async () => {
     fakeOutbox.length = 0;
     const res = await new WordPressPublisher(FAKE_WORDPRESS, createFixtureHttpClient()).publish(article, 'draft');
-    expect(res).toEqual({ remoteId: '42', remoteUrl: 'https://wp.example/baslik/' });
+    // Taslağın herkese açık adresi yok: WordPress düzenleyicisi
+    expect(res).toEqual({ remoteId: '42', remoteUrl: 'https://wp.example/wp-admin/post.php?post=42&action=edit' });
     const post = JSON.parse(fakeOutbox.at(-1)!.body) as Record<string, unknown>;
     expect(post).toMatchObject({ title: 'Başlık', status: 'draft', slug: 'baslik', featured_media: 5, excerpt: 'Açıklama' });
     expect(String(post.content)).toContain('application/ld+json');

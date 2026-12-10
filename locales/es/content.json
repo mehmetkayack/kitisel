@@ -104,7 +104,11 @@
     "scheduledNotConnected": "Aprobado. Tu sitio no está conectado: descarga el artículo y publícalo tú, o conecta tu sitio.",
     "published": "Publicado en tu sitio.",
     "viewLive": "Ver en tu sitio",
-    "rejected": "Rechazaste este artículo."
+    "rejected": "Rechazaste este artículo.",
+    "scheduledConnectedDraft": "Aprobado. Se enviará a tu sitio como borrador el {{date}}.",
+    "scheduledNowDraft": "Aprobado. Se está enviando a tu sitio como borrador.",
+    "publishedDraft": "Creado como borrador en tu sitio. Revísalo y publícalo desde tu propio panel.",
+    "openDraft": "Abrir borrador"
   },
   "seoChecks": {
     "keyword_in_title": "Palabra clave en el título",

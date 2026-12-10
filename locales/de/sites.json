@@ -147,15 +147,15 @@
   "publishing": {
     "title": "Wann sollen wir veröffentlichen?",
     "body": "Wir planen Ihre Artikel an den gewählten Tagen zur gewählten Uhrzeit.",
-    "mode": "Vor der Veröffentlichung",
+    "mode": "Freigegebene Artikel auf Ihrer Website",
     "modes": {
-      "approval": {
-        "label": "Ich gebe jeden Artikel frei",
-        "hint": "Empfohlen. Wir schicken Ihnen eine E-Mail, sobald ein Artikel zur Prüfung bereitsteht."
+      "draft": {
+        "label": "Als Entwurf anlegen",
+        "hint": "Empfohlen. Am geplanten Datum wird der Artikel als Entwurf an Ihre Website gesendet; Sie prüfen ihn ein letztes Mal und veröffentlichen ihn selbst."
       },
-      "auto": {
-        "label": "Automatisch veröffentlichen",
-        "hint": "Artikel, die unsere Qualitätsprüfung bestehen, gehen planmäßig online."
+      "publish": {
+        "label": "Am geplanten Datum veröffentlichen",
+        "hint": "Freigegebene Artikel gehen am geplanten Datum direkt online."
       }
     },
     "days": "Veröffentlichungstage",
@@ -163,7 +163,8 @@
     "time": "Uhrzeit",
     "timezone": "Zeitzone: {{zone}}",
     "newSiteNote": "Bei neuen Websites veröffentlichen wir im ersten Monat höchstens 3 Artikel pro Woche. Zu schnelles Veröffentlichen kann für Google unnatürlich wirken.",
-    "finish": "Einrichtung abschließen"
+    "finish": "Einrichtung abschließen",
+    "approvalNote": "Jeder Artikel kommt zuerst zu Ihnen zur Freigabe; nichts, was Sie nicht freigegeben haben, wird an Ihre Website gesendet. Wir schicken Ihnen eine E-Mail, sobald ein Artikel zur Prüfung bereitsteht."
   },
   "health": {
     "title": "Website-Gesundheit",
@@ -360,7 +361,8 @@
       "articles": "Meine Artikel",
       "keywords": "Keywords",
       "health": "Website-Gesundheit",
-      "ai": "KI-Sichtbarkeit"
+      "ai": "KI-Sichtbarkeit",
+      "impact": "Wirkung"
     }
   },
   "home": {
@@ -673,5 +675,172 @@
       "stalled": "Die Messung wurde unterbrochen. Starten Sie sie mit „Jetzt erneut messen“ neu.",
       "internal": "Bei der Messung ist ein Fehler aufgetreten. Bitte versuchen Sie es gleich noch einmal."
     }
+  },
+  "opportunities": {
+    "title": "Aufgaben dieser Woche",
+    "description": "Die Aufgaben mit den meisten zu erwartenden Klicks laut Ihren Search-Console-Daten, nach Priorität.",
+    "period": "Letzte 28 Tage: {{from}} – {{to}}",
+    "totalOpen": "Offene Chancen: {{total}}",
+    "historyPending": "Ihr Verlauf der letzten 16 Monate wird geladen. Danach vergleichen wir Rückgänge auch mit dem Vorjahr.",
+    "estimate": "~{{clicks}} zusätzliche Klicks pro Monat",
+    "estimateNote": "Schätzung",
+    "effortLabel": "Aufwand: {{effort}}",
+    "effort": {
+      "1": "wenige Minuten",
+      "2": "gering",
+      "3": "mittel",
+      "4": "hoch",
+      "5": "großes Projekt"
+    },
+    "why": "Warum sehe ich das?",
+    "seasonal": "Möglicherweise saisonal: Im selben Zeitraum des Vorjahres gab es ebenfalls {{drop}} % Rückgang.",
+    "newPage": "Neue Seite",
+    "types": {
+      "striking_distance": {
+        "label": "Fast geschafft",
+        "title": "Position {{position}} für „{{query}}“",
+        "why": "In den letzten 28 Tagen stand diese Seite für die folgenden Suchanfragen zwischen Position {{min}} und {{max}}, jeweils mit mindestens {{minImpressions}} Impressionen. Die Schätzung geht von Position 3 aus, mit der Klickrate Ihrer eigenen Website dort ({{targetCtr}} %).",
+        "step1": "Bauen Sie die Suchanfrage natürlich in den Titel oder eine Zwischenüberschrift (H2) ein.",
+        "step2": "Ergänzen Sie einen Abschnitt, der die Suchanfrage direkt beantwortet.",
+        "step3": "Verlinken Sie diese Seite von Ihren anderen passenden Seiten."
+      },
+      "low_ctr": {
+        "label": "Wenige Klicks",
+        "title": "Sichtbar für „{{query}}“, aber kaum angeklickt",
+        "why": "Sie sind für diese Suchanfragen unter den Top 10, aber Ihre Klickrate liegt unter der Hälfte dessen, was Ihre eigenen Seiten auf derselben Position erreichen. Der Erwartungswert stammt aus den Daten Ihrer Website, nicht aus einem Branchenschnitt.",
+        "step1": "Schreiben Sie den Seitentitel passend zur Suchanfrage neu.",
+        "step2": "Nennen Sie Antwort oder Nutzen im ersten Satz der Meta-Beschreibung.",
+        "step3": "Prüfen Sie die Klickrate in einigen Wochen erneut."
+      },
+      "decay": {
+        "label": "Verliert Klicks",
+        "title": "Klicks auf {{page}} um {{drop}} % gesunken",
+        "why": "{{clicks}} Klicks in den letzten 28 Tagen gegenüber {{previousClicks}} in den 28 Tagen davor. Wir zeigen Seiten mit mindestens {{minDrop}} % Rückgang und mindestens {{minPreviousClicks}} Klicks im Vorzeitraum.",
+        "step1": "Sehen Sie sich die Suchanfragen mit Positionsverlust an; der Inhalt ist vielleicht veraltet oder lückenhaft.",
+        "step2": "Aktualisieren Sie Fakten, Daten und Beispiele und beantworten Sie fehlende Fragen.",
+        "step3": "Aktualisieren Sie danach das Datum und prüfen Sie interne Links."
+      },
+      "cannibalization": {
+        "label": "Seiten konkurrieren",
+        "title": "{{pages}} Ihrer Seiten konkurrieren um „{{query}}“",
+        "why": "Mehrere Ihrer Seiten erhalten Impressionen für diese Suchanfrage, und die zweite Seite hat einen Anteil von mindestens {{minShare}} %. Wenn Google sich nicht entscheiden kann, fallen oft beide zurück. Markensuchen sind ausgenommen.",
+        "step1": "Wählen Sie die Seite, die die Suchanfrage am besten beantwortet, als Hauptseite.",
+        "step2": "Führen Sie die andere Seite per 301-Weiterleitung zusammen oder richten Sie sie auf eine andere Suchabsicht aus.",
+        "step3": "Verlinken Sie von der anderen Seite zur Hauptseite für diese Suchanfrage."
+      },
+      "content_gap": {
+        "label": "Inhaltslücke",
+        "title": "Keine eigene Seite für „{{query}}“",
+        "why": "Diese Suchanfragen hatten in den letzten 28 Tagen {{impressions}} Impressionen, kommen aber in keinem Ihrer Seitentitel vor, und Sie stehen im Schnitt hinter Position {{minPosition}}. Ähnliche Suchanfragen sind zu einer Chance zusammengefasst.",
+        "step1": "Planen Sie einen neuen Artikel mit diesem Hauptthema.",
+        "step2": "Beantworten Sie die aufgeführten Suchanfragen in den Zwischenüberschriften.",
+        "step3": "Verlinken Sie den neuen Artikel nach der Veröffentlichung von passenden Seiten."
+      }
+    },
+    "columns": {
+      "query": "Suchanfrage",
+      "impressions": "Impressionen",
+      "clicks": "Klicks",
+      "position": "Position",
+      "previousPosition": "Vorherige Position",
+      "ctr": "Klickrate",
+      "expectedCtr": "Erwartete Rate",
+      "clicksLost": "Verlorene Klicks",
+      "page": "Seite",
+      "share": "Anteil"
+    },
+    "actions": {
+      "do": "Erledigen",
+      "later": "Später",
+      "dismiss": "Nicht relevant",
+      "done": "Erledigt"
+    },
+    "doDialog": {
+      "title": "Was ist zu tun?",
+      "openRefresh": "Aktualisierungsvorschlag holen",
+      "addTopic": "Als Thema hinzufügen",
+      "openPage": "Seite öffnen",
+      "doneNote": "Klicken Sie auf „Erledigt“, wenn Sie fertig sind. Wir speichern das Datum, damit die Änderung mit dem Zeitraum davor verglichen werden kann."
+    },
+    "dismissDialog": {
+      "title": "Warum ist das nicht relevant?",
+      "description": "Ihre Antwort hilft uns, die Vorschläge an Ihre Website anzupassen. Der Vorschlag wird aus der Liste entfernt.",
+      "submit": "Ausblenden",
+      "reasons": {
+        "not_relevant": "Passt nicht zu meinem Geschäft",
+        "already_done": "Bereits erledigt",
+        "wrong_data": "Die Daten scheinen falsch",
+        "not_now": "Gerade keine Priorität",
+        "other": "Anderer Grund"
+      }
+    },
+    "toasts": {
+      "snoozed": "Wir zeigen es in 7 Tagen wieder.",
+      "dismissed": "Vorschlag ausgeblendet.",
+      "done": "Als erledigt gespeichert.",
+      "topicAdded": "Thema zum Kalender hinzugefügt.",
+      "undo": "Rückgängig"
+    },
+    "states": {
+      "notConnected": {
+        "title": "Search Console verbinden",
+        "body": "Aus Ihren Search-Console-Daten ermitteln wir, welche Seite für welche Suchanfrage was braucht. Die Verbindung verlangt nur Lesezugriff.",
+        "action": "Search Console verbinden"
+      },
+      "syncing": {
+        "title": "Ihre Daten werden analysiert",
+        "body": "Wir laden die letzten 90 Tage. Die erste Liste ist meist in wenigen Minuten fertig."
+      },
+      "insufficient": {
+        "title": "Noch nicht genug Daten",
+        "body": "Ihre Website hatte in den letzten 28 Tagen zu wenige Google-Impressionen für eine Analyse. Vorschläge erscheinen hier, sobald Ihre Artikel sichtbar werden."
+      },
+      "empty": {
+        "title": "Diese Woche nichts Dringendes",
+        "body": "Wir haben in Ihren Daten gerade keine herausragende Chance gefunden. Wir prüfen täglich neu."
+      }
+    }
+  },
+  "cmsStatus": {
+    "title": "Veröffentlichung",
+    "body": "Wie sollen freigegebene Artikel an Ihre Website gesendet werden?",
+    "saved": "Gespeichert."
+  },
+  "impact": {
+    "title": "Wirkung Ihrer Änderungen mit Kitisel",
+    "perMonth": "{{value}} Klicks/Monat",
+    "summaryMeasured": "Gemessene Änderungen: {{count}}. Die Veränderung im Rest Ihrer Website ist herausgerechnet.",
+    "summaryMeasuring": "Änderungen in Messung: {{count}}. Nächstes Ergebnis in {{days}} Tagen.",
+    "method": "Die Zahlen stammen nur aus der Google Search Console. Die 28 Tage vor einer Änderung werden mit den 28, 60 und 90 Tagen danach verglichen; Zu- oder Abnahme im Rest Ihrer Website im selben Zeitraum wird herausgerechnet. Neueste Daten: {{date}}.",
+    "listLabel": "Änderungen",
+    "kinds": {
+      "opportunity": "Chance",
+      "article": "Neuer Artikel",
+      "refresh": "Aktualisierung"
+    },
+    "doneOn": "Erledigt am {{date}}",
+    "measuredOver": "{{days}}-Tage-Messung, pro Monat",
+    "measuring": "Wird gemessen, noch {{days}} Tage",
+    "noBaseline": "Keine Daten für die 28 Tage davor; kein Vergleich möglich.",
+    "details": "Details",
+    "explain": "{{before}} Klicks in den 28 Tagen vor der Änderung. Der Rest Ihrer Website hat sich im selben Zeitraum um {{site}} verändert; erwartet wären daher {{expected}} Klicks/Monat, tatsächlich sind es {{actual}} Klicks/Monat.",
+    "explainNew": "Neuer Artikel, daher kein früherer Zeitraum. Seit der Veröffentlichung bringt er {{clicks}} Klicks pro Monat.",
+    "tableCaption": "Vorher und nachher nach Messzeitraum (pro Monat)",
+    "columns": {
+      "window": "Messung",
+      "clicks": "Klicks (Monat)",
+      "impressions": "Impressionen (Monat)",
+      "position": "Ø Position",
+      "gain": "Differenz zum Website-Trend"
+    },
+    "window": "{{days}} Tage",
+    "chartTitle": "Tägliche Klicks auf diese Seite",
+    "chartSummary": "Die Änderung wurde am {{date}} vorgenommen. Die Linie zeigt die täglichen Klicks davor und danach.",
+    "chartMarker": "Änderung",
+    "connectTitle": "Sehen Sie die Wirkung Ihrer Änderungen",
+    "connectBody": "Verbinden Sie die Search Console, dann vergleichen wir jede Änderung mit Kitisel vorher und nachher anhand der Google-Daten.",
+    "emptyTitle": "Noch nichts zu messen",
+    "emptyBody": "Sobald Sie eine Aufgabe aus der Wochenliste erledigen, ein von Kitisel geschriebener Artikel auf Ihrer Website online geht oder Sie einen Aktualisierungsvorschlag übernehmen, erscheinen hier die Ergebnisse vorher und nachher.",
+    "emptyAction": "Zu den Aufgaben dieser Woche"
   }
 }

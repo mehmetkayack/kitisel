@@ -100,7 +100,7 @@ export default function ContentPage() {
             header: tSites('content.planned'),
             cell: (i) => <span className="whitespace-nowrap">{i.plannedAt ? fmt.dateTime(i.plannedAt, site?.timezone) : tSites('content.notScheduled')}</span>,
           },
-          { key: 'status', header: tSites('content.status'), cell: (i) => <ContentStatusBadge status={i.status} /> },
+          { key: 'status', header: tSites('content.status'), cell: (i) => <ContentStatusBadge status={i.status} publishedAs={i.publishedAs} /> },
           {
             key: 'actions',
             header: <span className="sr-only">{tContent('list.open')}</span>,

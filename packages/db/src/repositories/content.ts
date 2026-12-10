@@ -161,7 +161,7 @@ export const contentWorkflowRepository = {
   async updateItem(
     orgId: string,
     itemId: string,
-    patch: Partial<{ status: ContentItemStatus; progressStep: string | null; errorMessage: string | null; plannedAt: Date | null; rejectReason: string | null; title: string; duplicateOfUrl: string | null }>,
+    patch: Partial<{ status: ContentItemStatus; progressStep: string | null; errorMessage: string | null; plannedAt: Date | null; rejectReason: string | null; title: string; duplicateOfUrl: string | null; approvedAt: Date | null; publishedAs: 'publish' | 'draft' | null }>,
     t?: Transaction,
   ): Promise<void> {
     await ContentItem.update(patch, { where: { organizationId: orgId, id: itemId }, transaction: t });
@@ -184,7 +184,8 @@ export const contentWorkflowRepository = {
   dueForPublish(now: Date, limit = 50) {
     return withoutTenantGuard(() =>
       ContentItem.findAll({
-        where: { status: 'scheduled', plannedAt: { [Op.lte]: now } },
+        // Onaysız yazı asla yayına gönderilmez (plan 1.7)
+        where: { status: 'scheduled', plannedAt: { [Op.lte]: now }, approvedAt: { [Op.ne]: null } },
         attributes: ['id', 'organizationId', 'siteId'],
         order: [['plannedAt', 'ASC']],
         limit,

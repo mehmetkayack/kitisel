@@ -104,7 +104,11 @@
     "scheduledNotConnected": "Onaylandı. Siteniz bağlı değil: yazıyı indirip kendiniz yayınlayın ya da sitenizi bağlayın.",
     "published": "Sitenizde yayınlandı.",
     "viewLive": "Sitenizde görüntüle",
-    "rejected": "Bu yazıyı reddettiniz."
+    "rejected": "Bu yazıyı reddettiniz.",
+    "scheduledConnectedDraft": "Onaylandı. {{date}} tarihinde sitenize taslak olarak gönderilecek.",
+    "scheduledNowDraft": "Onaylandı. Sitenize taslak olarak gönderiliyor.",
+    "publishedDraft": "Sitenizde taslak olarak oluşturuldu. Okuyup kendi panelinizden yayınlayın.",
+    "openDraft": "Taslağı aç"
   },
   "seoChecks": {
     "keyword_in_title": "Başlıkta odak kelime",

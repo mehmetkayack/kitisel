@@ -32,6 +32,7 @@ import { HealthScore } from '../sites/health';
 import { api, ApiError } from '../../lib/api';
 import { sitesKey, topicsKey, useApiErrorToast, useConnection, useFormatters, useSiteMutations, useTopics } from '../../lib/sites';
 import { ConnectionPanel } from '../connections/connection-panel';
+import { CmsStatusRadio } from '../sites/cms-status';
 import { StepActions, WizardFrame } from './wizard';
 import type { WizardStep } from './wizard';
 
@@ -558,7 +559,7 @@ export function PublishingStep({ site, onNext, onBack }: StepProps) {
   const { t } = useTranslation('sites');
   const fmt = useFormatters();
   const { update, complete } = useSiteMutations(site.id);
-  const [mode, setMode] = useState(site.publishMode);
+  const [cmsStatus, setCmsStatus] = useState(site.cmsStatus);
   const [days, setDays] = useState<number[]>(site.publishDays);
   const [time, setTime] = useState(site.publishTime);
   const timeValid = /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
@@ -566,24 +567,15 @@ export function PublishingStep({ site, onNext, onBack }: StepProps) {
   const toggle = (d: number) => setDays((old) => (old.includes(d) ? old.filter((x) => x !== d) : [...old, d].sort()));
 
   const finish = async () => {
-    await update.mutateAsync({ publishMode: mode, publishDays: days, publishTime: time });
+    await update.mutateAsync({ cmsStatus, publishDays: days, publishTime: time });
     await complete.mutateAsync();
     await onNext('done');
   };
 
   return (
     <WizardFrame step="publishing" title={t('publishing.title')} description={t('publishing.body')} onBack={onBack}>
-      <RadioCards
-        legend={t('publishing.mode')}
-        value={mode}
-        onValueChange={(v) => setMode(v as SiteDto['publishMode'])}
-        columns={1}
-        options={(['approval', 'auto'] as const).map((v) => ({
-          value: v,
-          label: t(`publishing.modes.${v}.label`),
-          description: t(`publishing.modes.${v}.hint`),
-        }))}
-      />
+      <Alert tone="info">{t('publishing.approvalNote')}</Alert>
+      <CmsStatusRadio value={cmsStatus} onChange={setCmsStatus} />
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium text-ink">{t('publishing.days')}</legend>
         <div className="flex flex-wrap gap-2">

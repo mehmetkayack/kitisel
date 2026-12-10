@@ -147,15 +147,15 @@
   "publishing": {
     "title": "When should we publish?",
     "body": "We plan your articles on the days and time you choose.",
-    "mode": "Before publishing",
+    "mode": "Approved articles on your site",
     "modes": {
-      "approval": {
-        "label": "I approve each article",
-        "hint": "Recommended. We email you when an article is ready to review."
+      "draft": {
+        "label": "Create as a draft",
+        "hint": "Recommended. On the planned date the article is sent to your site as a draft; you do a final check and publish it from your own dashboard."
       },
-      "auto": {
-        "label": "Publish automatically",
-        "hint": "Articles that pass our quality checks go live on schedule."
+      "publish": {
+        "label": "Publish on the planned date",
+        "hint": "Approved articles go live directly on the planned date."
       }
     },
     "days": "Publishing days",
@@ -163,7 +163,8 @@
     "time": "Time",
     "timezone": "Time zone: {{zone}}",
     "newSiteNote": "For new sites we publish at most 3 articles a week in the first month. Publishing too fast can look unnatural to Google.",
-    "finish": "Finish setup"
+    "finish": "Finish setup",
+    "approvalNote": "Every article comes to you for approval first; nothing you haven't approved is sent to your site. We email you when an article is ready to review."
   },
   "health": {
     "title": "Site health",
@@ -360,7 +361,8 @@
       "articles": "My articles",
       "keywords": "Keywords",
       "health": "Site health",
-      "ai": "AI visibility"
+      "ai": "AI visibility",
+      "impact": "Impact"
     }
   },
   "home": {
@@ -673,5 +675,172 @@
       "stalled": "The check stopped before finishing. Click \"Measure again now\" to restart it.",
       "internal": "Something went wrong during the check. Please try again shortly."
     }
+  },
+  "opportunities": {
+    "title": "This week’s to-dos",
+    "description": "The tasks most likely to bring clicks, based on your Search Console data, in priority order.",
+    "period": "Last 28 days: {{from}} – {{to}}",
+    "totalOpen": "Open opportunities: {{total}}",
+    "historyPending": "Loading your 16-month history. Once it’s done, drops will also be compared with last year.",
+    "estimate": "~{{clicks}} extra clicks a month",
+    "estimateNote": "Estimate",
+    "effortLabel": "Effort: {{effort}}",
+    "effort": {
+      "1": "a few minutes",
+      "2": "short",
+      "3": "medium",
+      "4": "long",
+      "5": "big job"
+    },
+    "why": "Why am I seeing this?",
+    "seasonal": "Possibly seasonal: it also dropped {{drop}}% in the same period last year.",
+    "newPage": "New page",
+    "types": {
+      "striking_distance": {
+        "label": "Almost there",
+        "title": "You rank #{{position}} for “{{query}}”",
+        "why": "In the last 28 days this page ranked between positions {{min}} and {{max}} for the searches below, each with at least {{minImpressions}} impressions. The estimate assumes it reaches position 3, using your site’s own click-through rate there ({{targetCtr}}%).",
+        "step1": "Work the search phrase naturally into the title or a subheading (H2).",
+        "step2": "Add a section that answers the search directly.",
+        "step3": "Link to this page from your other related pages."
+      },
+      "low_ctr": {
+        "label": "Few clicks",
+        "title": "You show up for “{{query}}” but get few clicks",
+        "why": "You are in the top 10 for these searches, but your click-through rate is less than half of what your own pages get at the same position. The expected rate comes from your site’s data, not an industry average.",
+        "step1": "Rewrite the page title so it matches the search.",
+        "step2": "State the answer or benefit in the first sentence of the meta description.",
+        "step3": "Check the click-through rate again in a few weeks."
+      },
+      "decay": {
+        "label": "Losing clicks",
+        "title": "Clicks on {{page}} fell {{drop}}%",
+        "why": "{{clicks}} clicks in the last 28 days versus {{previousClicks}} in the 28 days before. We show pages that dropped at least {{minDrop}}% and had at least {{minPreviousClicks}} clicks before.",
+        "step1": "Look at the searches where you lost positions; the content may be outdated or incomplete.",
+        "step2": "Update facts, dates and examples, and answer missing questions.",
+        "step3": "After updating, refresh the date and check internal links."
+      },
+      "cannibalization": {
+        "label": "Pages competing",
+        "title": "{{pages}} of your pages compete for “{{query}}”",
+        "why": "Several of your pages get impressions for this search and the second page has at least {{minShare}}% of them. When Google can’t decide which page to show, both can fall behind. Brand searches are excluded.",
+        "step1": "Pick the page that answers the search best as the main page.",
+        "step2": "Merge the other page into it with a 301 redirect, or shift it to a different intent.",
+        "step3": "Link from the other page to the main page for this search."
+      },
+      "content_gap": {
+        "label": "Content gap",
+        "title": "You don’t have a page for “{{query}}”",
+        "why": "These searches got {{impressions}} impressions in the last 28 days, but none of your page titles cover them and you rank behind position {{minPosition}} on average. Similar searches are grouped into one opportunity.",
+        "step1": "Plan a new article with this as its main topic.",
+        "step2": "Answer the listed searches in its subheadings.",
+        "step3": "After publishing, link to it from your related pages."
+      }
+    },
+    "columns": {
+      "query": "Search",
+      "impressions": "Impressions",
+      "clicks": "Clicks",
+      "position": "Position",
+      "previousPosition": "Previous position",
+      "ctr": "Click-through rate",
+      "expectedCtr": "Expected rate",
+      "clicksLost": "Clicks lost",
+      "page": "Page",
+      "share": "Impression share"
+    },
+    "actions": {
+      "do": "Do it",
+      "later": "Later",
+      "dismiss": "Not relevant",
+      "done": "Done"
+    },
+    "doDialog": {
+      "title": "What to do",
+      "openRefresh": "Get an update suggestion",
+      "addTopic": "Add as a topic",
+      "openPage": "Open page",
+      "doneNote": "Click “Done” when you’ve finished. We save the date so the change can be compared with the period before it."
+    },
+    "dismissDialog": {
+      "title": "Why isn’t this relevant?",
+      "description": "Your answer helps us tune suggestions to your site. The suggestion is removed from the list.",
+      "submit": "Hide",
+      "reasons": {
+        "not_relevant": "Not related to my business",
+        "already_done": "Already done",
+        "wrong_data": "The data looks wrong",
+        "not_now": "Not a priority right now",
+        "other": "Another reason"
+      }
+    },
+    "toasts": {
+      "snoozed": "We’ll show it again in 7 days.",
+      "dismissed": "Suggestion hidden.",
+      "done": "Marked as done.",
+      "topicAdded": "Topic added to the calendar.",
+      "undo": "Undo"
+    },
+    "states": {
+      "notConnected": {
+        "title": "Connect Search Console",
+        "body": "We work out which page needs what for which search from your Search Console data. The connection only asks for read access.",
+        "action": "Connect Search Console"
+      },
+      "syncing": {
+        "title": "Analyzing your data",
+        "body": "We’re fetching the last 90 days. The first list is usually ready within a few minutes."
+      },
+      "insufficient": {
+        "title": "Not enough data yet",
+        "body": "Your site had too few Google impressions in the last 28 days to analyze. Suggestions will appear here as your articles start showing up."
+      },
+      "empty": {
+        "title": "Nothing urgent this week",
+        "body": "We found no standout opportunity in your data right now. We check again every day."
+      }
+    }
+  },
+  "cmsStatus": {
+    "title": "Publishing",
+    "body": "How should approved articles be sent to your site?",
+    "saved": "Saved."
+  },
+  "impact": {
+    "title": "Impact of the changes you made with Kitisel",
+    "perMonth": "{{value}} clicks/month",
+    "summaryMeasured": "Changes measured: {{count}}. The difference excludes the change in the rest of your site.",
+    "summaryMeasuring": "Changes being measured: {{count}}. Next result in {{days}} days.",
+    "method": "Numbers come only from Google Search Console. The 28 days before a change are compared with the 28, 60 and 90 days after; growth or decline in the rest of your site over the same period is taken out. Latest data: {{date}}.",
+    "listLabel": "Changes",
+    "kinds": {
+      "opportunity": "Opportunity",
+      "article": "New article",
+      "refresh": "Update"
+    },
+    "doneOn": "Done on {{date}}",
+    "measuredOver": "{{days}}-day measurement, per month",
+    "measuring": "Measuring, {{days}} days left",
+    "noBaseline": "No data for the 28 days before, so it can’t be compared.",
+    "details": "Details",
+    "explain": "{{before}} clicks in the 28 days before the change. The rest of your site changed {{site}} over the same period, so the expected figure is {{expected}} clicks/month; the actual figure is {{actual}} clicks/month.",
+    "explainNew": "New article, so there is no earlier period. Since publishing it brings {{clicks}} clicks a month.",
+    "tableCaption": "Before and after by measurement period (per month)",
+    "columns": {
+      "window": "Measurement",
+      "clicks": "Clicks (monthly)",
+      "impressions": "Impressions (monthly)",
+      "position": "Avg. position",
+      "gain": "Difference vs. site trend"
+    },
+    "window": "{{days}} days",
+    "chartTitle": "Daily clicks on this page",
+    "chartSummary": "The change was made on {{date}}. The line shows daily clicks before and after.",
+    "chartMarker": "Change",
+    "connectTitle": "See the impact of your changes",
+    "connectBody": "Connect Search Console and we’ll compare before and after every change you make with Kitisel, using Google’s data.",
+    "emptyTitle": "Nothing to measure yet",
+    "emptyBody": "When you complete a task from this week’s list, an article written by Kitisel goes live on your site, or you apply an update suggestion, the before and after results appear here.",
+    "emptyAction": "Go to this week’s tasks"
   }
 }

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { KeywordsDto, OverviewDto, SearchConsoleDto, VisibilityDto } from '@upvine/shared';
+import type { ImpactDto, ImpactSeriesDto, KeywordsDto, OpportunitiesDto, OpportunityActionInput, OpportunityDto, OverviewDto, SearchConsoleDto, VisibilityDto } from '@upvine/shared';
 import { api } from './api';
 import { useApiErrorToast } from './sites';
 
@@ -96,4 +96,42 @@ export function useVisibilityMutations(siteId: string) {
     onError,
   });
   return { run, add, remove };
+}
+
+export const opportunitiesKey = (siteId: string) => ['sites', siteId, 'results', 'opportunities'] as const;
+
+/** "Bu hafta yapılacaklar"; ilk eşitleme sürerken 5 sn'de bir yenilenir. */
+export function useOpportunities(siteId: string | undefined) {
+  return useQuery({
+    queryKey: opportunitiesKey(siteId ?? ''),
+    queryFn: () => api<OpportunitiesDto>(`/sites/${siteId}/opportunities`),
+    enabled: !!siteId,
+    refetchInterval: (q) => (q.state.data?.state === 'syncing' ? 5_000 : false),
+  });
+}
+
+export function useOpportunityAction(siteId: string) {
+  const qc = useQueryClient();
+  const onError = useApiErrorToast();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: OpportunityActionInput }) => api<OpportunityDto>(`/sites/${siteId}/opportunities/${id}`, { method: 'POST', body: input }),
+    onSuccess: (_d, { input }) => {
+      if (input.action !== 'start') void qc.invalidateQueries({ queryKey: opportunitiesKey(siteId) });
+    },
+    onError,
+  });
+}
+
+/** Etki takibi (plan 1.6): Kitisel'le yapılan değişikliklerin önce/sonra karşılaştırması */
+export function useImpact(siteId: string | undefined) {
+  return useQuery({ queryKey: ['sites', siteId ?? '', 'results', 'impact'], queryFn: () => api<ImpactDto>(`/sites/${siteId}/impact`), enabled: !!siteId });
+}
+
+/** Tek değişikliğin günlük grafiği; satır açılınca yüklenir */
+export function useImpactSeries(siteId: string, actionId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['sites', siteId, 'results', 'impact', actionId],
+    queryFn: () => api<ImpactSeriesDto>(`/sites/${siteId}/impact/${actionId}/series`),
+    enabled,
+  });
 }

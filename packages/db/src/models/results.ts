@@ -25,6 +25,10 @@ export class GscConnection extends Model<InferAttributes<GscConnection>, InferCr
   declare syncError: CreationOptional<string | null>;
   declare syncStartedAt: CreationOptional<Date | null>;
   declare lastSyncedAt: CreationOptional<Date | null>;
+  /** 16 aylık sayfa geçmişi tamamlandı */
+  declare backfilledAt: CreationOptional<Date | null>;
+  /** Fırsatların son hesaplandığı an */
+  declare opportunitiesAt: CreationOptional<Date | null>;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
 
@@ -45,6 +49,8 @@ export class GscConnection extends Model<InferAttributes<GscConnection>, InferCr
         syncError: { type: DataTypes.STRING(40), allowNull: true },
         syncStartedAt: { type: DataTypes.DATE, allowNull: true },
         lastSyncedAt: { type: DataTypes.DATE, allowNull: true },
+        backfilledAt: { type: DataTypes.DATE, allowNull: true },
+        opportunitiesAt: { type: DataTypes.DATE, allowNull: true },
         ...ts,
       },
       { sequelize, tableName: 'gsc_connections', underscored: true },
@@ -91,6 +97,135 @@ export class GscDailyMetric extends Model<InferAttributes<GscDailyMetric>, Infer
       { sequelize, tableName: 'gsc_daily_metrics', underscored: true },
     );
     applyTenantGuard(GscDailyMetric, ['organizationId']);
+  }
+}
+
+/** Sayfa başına günlük toplam (anonim sorgular dahil). Düşüş, mevsimsellik ve etki takibi için 16 ay saklanır. */
+export class GscPageDaily extends Model<InferAttributes<GscPageDaily>, InferCreationAttributes<GscPageDaily>> {
+  declare id: CreationOptional<string>;
+  declare organizationId: string;
+  declare siteId: string;
+  declare date: string;
+  declare page: string;
+  declare pageHash: string;
+  declare clicks: number;
+  declare impressions: number;
+  declare ctr: string;
+  declare position: string;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
+
+  static initModel(sequelize: Sequelize): void {
+    GscPageDaily.init(
+      {
+        id: idColumn,
+        organizationId: orgId,
+        siteId: { type: DataTypes.CHAR(36), allowNull: false },
+        date: { type: DataTypes.DATEONLY, allowNull: false },
+        page: { type: DataTypes.STRING(2048), allowNull: false },
+        pageHash: { type: DataTypes.CHAR(16), allowNull: false },
+        clicks: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
+        impressions: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
+        ctr: { type: DataTypes.DECIMAL(6, 4), allowNull: false },
+        position: { type: DataTypes.DECIMAL(6, 2), allowNull: false },
+        ...ts,
+      },
+      { sequelize, tableName: 'gsc_page_daily', underscored: true },
+    );
+    applyTenantGuard(GscPageDaily, ['organizationId']);
+  }
+}
+
+export type GscSyncKind = 'initial' | 'daily' | 'backfill';
+
+/** Bir Search Console eşitleme turu (hata ve satır sayısıyla). */
+export class GscSyncRun extends Model<InferAttributes<GscSyncRun>, InferCreationAttributes<GscSyncRun>> {
+  declare id: CreationOptional<string>;
+  declare organizationId: string;
+  declare siteId: string;
+  declare kind: GscSyncKind;
+  declare status: CreationOptional<'running' | 'done' | 'failed'>;
+  declare fromDate: string;
+  declare toDate: string;
+  declare rows: CreationOptional<number>;
+  declare error: CreationOptional<string | null>;
+  declare startedAt: Date;
+  declare finishedAt: CreationOptional<Date | null>;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
+
+  static initModel(sequelize: Sequelize): void {
+    GscSyncRun.init(
+      {
+        id: idColumn,
+        organizationId: orgId,
+        siteId: { type: DataTypes.CHAR(36), allowNull: false },
+        kind: { type: DataTypes.ENUM('initial', 'daily', 'backfill'), allowNull: false },
+        status: { type: DataTypes.ENUM('running', 'done', 'failed'), allowNull: false, defaultValue: 'running' },
+        fromDate: { type: DataTypes.DATEONLY, allowNull: false },
+        toDate: { type: DataTypes.DATEONLY, allowNull: false },
+        rows: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
+        error: { type: DataTypes.STRING(40), allowNull: true },
+        startedAt: { type: DataTypes.DATE, allowNull: false },
+        finishedAt: { type: DataTypes.DATE, allowNull: true },
+        ...ts,
+      },
+      { sequelize, tableName: 'gsc_sync_runs', underscored: true },
+    );
+    applyTenantGuard(GscSyncRun, ['organizationId']);
+  }
+}
+
+export type OpportunityKind = 'striking_distance' | 'low_ctr' | 'decay' | 'cannibalization' | 'content_gap';
+export type OpportunityStatus = 'open' | 'snoozed' | 'dismissed' | 'done' | 'expired';
+
+/** Fırsat kartı (karar motoru). Hesap her eşitlemede yenilenir; kullanıcının verdiği durum korunur. */
+export class Opportunity extends Model<InferAttributes<Opportunity>, InferCreationAttributes<Opportunity>> {
+  declare id: CreationOptional<string>;
+  declare organizationId: string;
+  declare siteId: string;
+  declare type: OpportunityKind;
+  declare keyHash: string;
+  declare page: string | null;
+  declare query: string | null;
+  declare data: Record<string, unknown>;
+  declare estimatedClicks: number;
+  declare effort: number;
+  declare confidence: string;
+  declare score: string;
+  declare status: CreationOptional<OpportunityStatus>;
+  declare snoozedUntil: CreationOptional<Date | null>;
+  declare dismissReason: CreationOptional<string | null>;
+  declare doneAt: CreationOptional<Date | null>;
+  declare lastSeenAt: Date;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
+
+  static initModel(sequelize: Sequelize): void {
+    Opportunity.init(
+      {
+        id: idColumn,
+        organizationId: orgId,
+        siteId: { type: DataTypes.CHAR(36), allowNull: false },
+        type: { type: DataTypes.ENUM('striking_distance', 'low_ctr', 'decay', 'cannibalization', 'content_gap'), allowNull: false },
+        keyHash: { type: DataTypes.CHAR(16), allowNull: false },
+        page: { type: DataTypes.STRING(2048), allowNull: true },
+        query: { type: DataTypes.STRING(500), allowNull: true },
+        data: { type: DataTypes.JSON, allowNull: false },
+        estimatedClicks: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
+        effort: { type: DataTypes.TINYINT.UNSIGNED, allowNull: false },
+        confidence: { type: DataTypes.DECIMAL(3, 2), allowNull: false },
+        score: { type: DataTypes.DECIMAL(10, 2), allowNull: false },
+        status: { type: DataTypes.ENUM('open', 'snoozed', 'dismissed', 'done', 'expired'), allowNull: false, defaultValue: 'open' },
+        snoozedUntil: { type: DataTypes.DATE, allowNull: true },
+        dismissReason: { type: DataTypes.STRING(40), allowNull: true },
+        doneAt: { type: DataTypes.DATE, allowNull: true },
+        lastSeenAt: { type: DataTypes.DATE, allowNull: false },
+        ...ts,
+      },
+      { sequelize, tableName: 'opportunities', underscored: true },
+    );
+    applyTenantGuard(Opportunity, ['organizationId']);
   }
 }
 
@@ -161,5 +296,42 @@ export class AiVisibilityCheck extends Model<InferAttributes<AiVisibilityCheck>,
       { sequelize, tableName: 'ai_visibility_checks', underscored: true },
     );
     applyTenantGuard(AiVisibilityCheck, ['organizationId']);
+  }
+}
+
+export type ImpactActionKind = 'opportunity' | 'article' | 'refresh';
+
+/** Etki takibi (plan 1.6): Kitisel'le yapılan değişiklik; önce/sonra Search Console verisiyle karşılaştırılır. */
+export class ImpactAction extends Model<InferAttributes<ImpactAction>, InferCreationAttributes<ImpactAction>> {
+  declare id: CreationOptional<string>;
+  declare organizationId: string;
+  declare siteId: string;
+  declare kind: ImpactActionKind;
+  /** Fırsat kartı / içerik / yenileme kimliği */
+  declare sourceId: string;
+  declare opportunityType: string | null;
+  declare title: string;
+  declare page: string;
+  declare doneAt: Date;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
+
+  static initModel(sequelize: Sequelize): void {
+    ImpactAction.init(
+      {
+        id: idColumn,
+        organizationId: orgId,
+        siteId: { type: DataTypes.CHAR(36), allowNull: false },
+        kind: { type: DataTypes.ENUM('opportunity', 'article', 'refresh'), allowNull: false },
+        sourceId: { type: DataTypes.CHAR(36), allowNull: false },
+        opportunityType: { type: DataTypes.STRING(30), allowNull: true },
+        title: { type: DataTypes.STRING(500), allowNull: false },
+        page: { type: DataTypes.STRING(2048), allowNull: false },
+        doneAt: { type: DataTypes.DATE, allowNull: false },
+        ...ts,
+      },
+      { sequelize, tableName: 'impact_actions', underscored: true },
+    );
+    applyTenantGuard(ImpactAction, ['organizationId']);
   }
 }

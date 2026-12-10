@@ -104,7 +104,11 @@
     "scheduledNotConnected": "Freigegeben. Ihre Website ist nicht verbunden: Laden Sie den Artikel herunter und veröffentlichen Sie ihn selbst, oder verbinden Sie Ihre Website.",
     "published": "Auf Ihrer Website veröffentlicht.",
     "viewLive": "Auf Ihrer Website ansehen",
-    "rejected": "Sie haben diesen Artikel abgelehnt."
+    "rejected": "Sie haben diesen Artikel abgelehnt.",
+    "scheduledConnectedDraft": "Freigegeben. Er wird am {{date}} als Entwurf an Ihre Website gesendet.",
+    "scheduledNowDraft": "Freigegeben. Er wird gerade als Entwurf an Ihre Website gesendet.",
+    "publishedDraft": "Als Entwurf auf Ihrer Website angelegt. Prüfen Sie ihn und veröffentlichen Sie ihn in Ihrem eigenen Dashboard.",
+    "openDraft": "Entwurf öffnen"
   },
   "seoChecks": {
     "keyword_in_title": "Fokus-Keyword im Titel",

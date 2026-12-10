@@ -73,7 +73,8 @@
     "review": "Wartet auf Ihre Freigabe",
     "scheduled": "Bereit zur Veröffentlichung",
     "published": "Veröffentlicht",
-    "failed": "Braucht Aufmerksamkeit"
+    "failed": "Braucht Aufmerksamkeit",
+    "draft": "Entwurf auf Ihrer Website"
   },
   "loading": "Wird geladen …",
   "help": "Was bedeutet das?",
@@ -83,6 +84,7 @@
     "legal": "Rechtliches",
     "pricing": "Preise",
     "freeAnalysis": "Kostenlose Analyse",
+    "developers": "Entwickler",
     "about": "Über uns",
     "contact": "Kontakt",
     "payments": "Zahlungen werden sicher über PayTR abgewickelt, ein von der türkischen Zentralbank lizenziertes Zahlungsinstitut. Wir speichern Ihre Kartendaten nicht.",

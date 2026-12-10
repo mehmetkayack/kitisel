@@ -4,6 +4,7 @@ import {
   COVER_UPLOAD,
   coverAltSchema,
   gscPropertySchema,
+  opportunityActionSchema,
   visibilityQuestionSchema,
   createSiteSchema,
   createTopicSchema,
@@ -27,6 +28,7 @@ import type {
   CreateTopicInput,
   GhostConnectInput,
   GscPropertyInput,
+  OpportunityActionInput,
   VisibilityQuestionInput,
   RejectInput,
   RescheduleInput,
@@ -43,6 +45,8 @@ import type {
   WordpressConnectInput,
 } from '@upvine/shared';
 import { createContentService } from '../content/content.service';
+import { createImpactService } from '../impact/impact.service';
+import { createOpportunitiesService } from '../opportunities/opportunities.service';
 import { createResultsService } from '../results/results.service';
 import type { AppDeps } from '../../deps';
 import { requireAuth } from '../../middleware/auth';
@@ -235,6 +239,24 @@ export function sitesRoutes(deps: AppDeps): Router {
   });
   r.delete('/:id/visibility/questions/:questionId', async (req, res) => {
     res.json(await results.removeQuestion(await context(req), param(req, 'id'), param(req, 'questionId')));
+  });
+
+  // Karar motoru: "Bu hafta yapılacaklar" (fırsatlar worker'da hesaplanır)
+  const opportunities = createOpportunitiesService();
+  r.get('/:id/opportunities', async (req, res) => {
+    res.json(await opportunities.list(await context(req), param(req, 'id')));
+  });
+  r.post('/:id/opportunities/:opportunityId', validateBody(opportunityActionSchema), async (req, res) => {
+    res.json(await opportunities.act(await context(req), param(req, 'id'), param(req, 'opportunityId'), req.body as OpportunityActionInput));
+  });
+
+  // Etki takibi: Kitisel'le yapılan değişikliklerin önce/sonra karşılaştırması
+  const impact = createImpactService();
+  r.get('/:id/impact', async (req, res) => {
+    res.json(await impact.list(await context(req), param(req, 'id')));
+  });
+  r.get('/:id/impact/:actionId/series', async (req, res) => {
+    res.json(await impact.series(await context(req), param(req, 'id'), param(req, 'actionId')));
   });
   return r;
 }

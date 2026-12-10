@@ -50,7 +50,9 @@ export { salesLeadEventsRepository, salesLeadsRepository, salesMatchRepository, 
 export type { SalesLeadData, SalesLeadFilter, SalesLeadPatch, SalesLeadSort } from './repositories/sales';
 export type { BlogPostData, TestimonialData, TestimonialPatch } from './repositories/marketing';
 export { contentStatsRepository, gscConnectionsRepository, gscMetricsRepository, visibilityRepository } from './repositories/results';
-export type { GscAggregate, GscRowInput } from './repositories/results';
+export type { GscAggregate, GscPageRowInput, GscPairAggregate, GscRowInput } from './repositories/results';
+export { gscSyncRunsRepository, impactActionsRepository, opportunitiesRepository, productEventsRepository } from './repositories/insights';
+export type { ImpactActionInput, OpportunityInputRow, ProductEventName, ProductEventProps } from './repositories/insights';
 export { cleanTitle, cosine, fromBlob, mysqlVectorStore, pageEmbeddingText, siteTitleSuffixes, toBlob } from './vector-store';
 export type { VectorEntry, VectorStore } from './vector-store';
 export { UniqueConstraintError } from 'sequelize';

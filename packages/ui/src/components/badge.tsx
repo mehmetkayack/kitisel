@@ -1,6 +1,6 @@
 import { cva } from 'class-variance-authority';
 import type { VariantProps } from 'class-variance-authority';
-import { AlertCircle, CalendarDays, Check, Clock, Eye, Loader2 } from 'lucide-react';
+import { AlertCircle, CalendarDays, Check, Clock, Eye, FilePen, Loader2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -36,6 +36,7 @@ export const CONTENT_STATUSES = [
   'generating',
   'review',
   'scheduled',
+  'draft',
   'published',
   'failed',
 ] as const;
@@ -49,6 +50,8 @@ const STATUS_STYLE: Record<
   generating: { tone: 'info', icon: Loader2, spin: true },
   review: { tone: 'warning', icon: Eye },
   scheduled: { tone: 'primary', icon: Clock },
+  /** CMS'e taslak olarak gönderildi: kullanıcı kendi panelinden yayınlar */
+  draft: { tone: 'info', icon: FilePen },
   published: { tone: 'success', icon: Check },
   failed: { tone: 'danger', icon: AlertCircle },
 };

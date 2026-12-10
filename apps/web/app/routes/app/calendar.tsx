@@ -170,7 +170,7 @@ function ItemCard({
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="text-xs text-ink-muted tabular-nums">{time}</span>
         {/* Dar takvim hücresinde rozet satır kaydırır (durum her zaman ikon + metin) */}
-        <ContentStatusBadge status={item.status} className={compact ? 'max-w-full whitespace-normal' : undefined} />
+        <ContentStatusBadge status={item.status} publishedAs={item.publishedAs} className={compact ? 'max-w-full whitespace-normal' : undefined} />
         {movable && onReschedule ? (
           <button
             type="button"

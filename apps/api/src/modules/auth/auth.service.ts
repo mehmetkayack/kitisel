@@ -6,6 +6,7 @@ import {
   newId,
   organizationsRepository,
   passwordResetsRepository,
+  productEventsRepository,
   refreshTokensRepository,
   UniqueConstraintError,
   usersRepository,
@@ -93,6 +94,7 @@ export function createAuthService(deps: AppDeps) {
       t,
     );
     await membershipsRepository.create({ orgId: org.id, userId: user.id, role: 'owner' }, t);
+    t.afterCommit(() => productEventsRepository.record('signup', { orgId: org.id, userId: user.id, props: { method: data.googleId ? 'google' : 'password' } }));
     return user;
   }
 

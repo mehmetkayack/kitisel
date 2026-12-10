@@ -58,7 +58,7 @@ Sadece **2xx** dönmeniz yeterli; içerik kaydetmeyin.
 
 | Alan | Açıklama |
 |---|---|
-| `mode` | Şu an her zaman `publish`: yazıyı yayında gösterin. |
+| `mode` | `publish`: yazıyı yayında gösterin. `draft`: müşteri "taslak olarak açılsın" seçti; yazıyı taslak kaydedin, yayına almayın. Her iki durumda da yazı müşteri tarafından onaylanmıştır. |
 | `title` | Sayfa başlığı (H1). `html`'in içinde yoktur, kendiniz basın. |
 | `slug` | Önerilen adres parçası (küçük harf, tire). Yazıyı tanımak için anahtar olarak da kullanın. |
 | `html` | Temizlenmiş yazı gövdesi: içindekiler (`<nav data-toc>`), ara başlıklar, tablolar, SSS ve kaynaklar. Betik (`<script>`) içermez. |

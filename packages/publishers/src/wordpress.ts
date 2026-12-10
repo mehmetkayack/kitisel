@@ -180,7 +180,10 @@ export class WordPressPublisher implements Publisher {
     );
     if (post.status >= 400) throw errorFor(post);
     const created = parseJson<{ id?: number; link?: string }>(post);
-    return { remoteId: created?.id ? String(created.id) : null, remoteUrl: created?.link ?? null };
+    const remoteId = created?.id ? String(created.id) : null;
+    // Taslağın herkese açık adresi yok: kullanıcıyı WordPress düzenleyicisine götürür
+    const remoteUrl = mode === 'draft' && remoteId ? `${this.site()}/wp-admin/post.php?post=${remoteId}&action=edit` : (created?.link ?? null);
+    return { remoteId, remoteUrl };
   }
 
   /**

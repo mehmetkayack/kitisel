@@ -119,7 +119,17 @@ function fakeGscRows(origin: string, body: { startDate: string; endDate: string;
       return { keys: [date], clicks, impressions, ctr: clicks / impressions, position };
     });
   }
-  return rows.map((r) => ({ keys: body.dimensions.map((d) => String(r[d as 'date' | 'page' | 'query'])), clicks: r.clicks, impressions: r.impressions, ctr: r.clicks / Math.max(1, r.impressions), position: r.position }));
+  // İstenen boyutlara göre toplanır (ör. gün + sayfa: o sayfanın sorgularının toplamı)
+  const groups = new Map<string, { keys: string[]; clicks: number; impressions: number; weighted: number }>();
+  for (const r of rows) {
+    const keys = body.dimensions.map((d) => String(r[d as 'date' | 'page' | 'query']));
+    const g = groups.get(keys.join('\u0000')) ?? { keys, clicks: 0, impressions: 0, weighted: 0 };
+    g.clicks += r.clicks;
+    g.impressions += r.impressions;
+    g.weighted += r.position * r.impressions;
+    groups.set(keys.join('\u0000'), g);
+  }
+  return [...groups.values()].map((g) => ({ keys: g.keys, clicks: g.clicks, impressions: g.impressions, ctr: g.clicks / Math.max(1, g.impressions), position: g.weighted / Math.max(1, g.impressions) }));
 }
 
 /** Sahte Ghost: JWT imzası FAKE_GHOST anahtarıyla doğrulanır. */

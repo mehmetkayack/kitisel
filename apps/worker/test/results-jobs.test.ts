@@ -8,6 +8,7 @@ import {
   connectDb,
   gscConnectionsRepository,
   gscMetricsRepository,
+  gscSyncRunsRepository,
   membershipsRepository,
   organizationsRepository,
   sitesRepository,
@@ -17,7 +18,7 @@ import {
 import { truncateAll } from '@upvine/db/testing';
 import { encryptJson } from '@upvine/publishers';
 import { FAKE_GSC, FAKE_GSC_QUERIES } from '@upvine/seo/testing';
-import { detectMention, foldText, resultsTick, runVisibility, syncSearchConsole } from '../src/jobs/results-jobs';
+import { detectMention, foldText, historyStart, resultsTick, runVisibility, syncSearchConsole } from '../src/jobs/results-jobs';
 import type { JobDeps } from '../src/jobs/site-jobs';
 import { RetryableJobError } from '../src/jobs/site-jobs';
 import { createFixtureHttpClient } from '../src/testing/fake-externals';
@@ -50,7 +51,7 @@ beforeEach(() => truncateAll(sequelize));
 afterAll(() => sequelize.close());
 
 describe('syncSearchConsole', () => {
-  it('ilk seferde 90 gün: günlük toplam + sayfa/sorgu satırları; sonra son 10 gün', async () => {
+  it('ilk seferde 90 gün sayfa/sorgu + 16 aylık günlük ve sayfa toplamı; sonra son 10 gün', async () => {
     const data = await seed();
     await connect(data.orgId, data.siteId);
     const now = new Date('2026-10-12T08:00:00Z');
@@ -59,19 +60,35 @@ describe('syncSearchConsole', () => {
     const conn = await gscConnectionsRepository.findForSite(data.orgId, data.siteId);
     expect(conn).toMatchObject({ syncStatus: 'done', syncError: null });
     expect(conn!.lastSyncedAt?.toISOString()).toBe(now.toISOString());
-    const totals = await gscMetricsRepository.dailyTotals(data.orgId, data.siteId, '2026-01-01', '2026-12-31');
-    expect(totals).toHaveLength(90);
+    expect(conn!.backfilledAt).toBeInstanceOf(Date);
+    expect(conn!.opportunitiesAt?.toISOString()).toBe(now.toISOString());
+    expect(historyStart(now)).toBe('2025-06-12');
+    const totals = await gscMetricsRepository.dailyTotals(data.orgId, data.siteId, '2025-01-01', '2026-12-31');
+    expect(totals[0]!.date).toBe('2025-06-12');
     expect(totals.at(-1)!.date).toBe('2026-10-11');
+    expect(totals).toHaveLength(487);
+    // Sayfa toplamı 16 ay, sorgu kırılımı sadece son 90 gün
+    expect(await gscMetricsRepository.earliestPageDate(data.orgId, data.siteId)).toBe('2025-06-12');
+    expect(await gscMetricsRepository.byQuery(data.orgId, data.siteId, '2025-01-01', '2026-07-13')).toEqual([]);
     const queries = await gscMetricsRepository.byQuery(data.orgId, data.siteId, '2026-07-01', '2026-10-11');
     expect(queries.map((q) => q.key).sort()).toEqual(FAKE_GSC_QUERIES.map((q) => q.query).sort());
+    const pages = await gscMetricsRepository.pageTotals(data.orgId, data.siteId, '2026-10-11', '2026-10-11');
+    expect(pages.map((p) => p.key).sort()).toEqual(['https://klinik.example/implant', 'https://klinik.example/ortodonti']);
     // Günün toplamı anonim sorguları da içerir (sorgu toplamından büyük)
     const day = totals.at(-1)!;
     const dayQueries = await gscMetricsRepository.byQuery(data.orgId, data.siteId, day.date, day.date);
     expect(day.impressions).toBe(dayQueries.reduce((a, q) => a + q.impressions, 0) + 5);
+    // Eşitleme kaydı: yakın dönem + geçmiş
+    const runs = await gscSyncRunsRepository.recent(data.orgId, data.siteId);
+    expect(runs.map((r) => [r.kind, r.status]).sort()).toEqual([
+      ['backfill', 'done'],
+      ['initial', 'done'],
+    ]);
 
-    // İkinci eşitleme: tekrar yazılan günler çoğaltılmaz
+    // İkinci eşitleme: tekrar yazılan günler çoğaltılmaz, geçmiş yeniden çekilmez
     await syncSearchConsole(deps(), data, final, new Date('2026-10-13T08:00:00Z'));
-    expect(await gscMetricsRepository.dailyTotals(data.orgId, data.siteId, '2026-01-01', '2026-12-31')).toHaveLength(91);
+    expect(await gscMetricsRepository.dailyTotals(data.orgId, data.siteId, '2025-01-01', '2026-12-31')).toHaveLength(488);
+    expect((await gscSyncRunsRepository.recent(data.orgId, data.siteId))[0]).toMatchObject({ kind: 'daily', status: 'done', fromDate: '2026-10-03', toDate: '2026-10-12' });
   });
 
   it('izin geri alınmışsa yeniden bağlanma hatası; mülk seçilmemişse eşitlenmez', async () => {

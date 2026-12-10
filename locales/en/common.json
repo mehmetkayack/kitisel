@@ -73,7 +73,8 @@
     "review": "Waiting for your approval",
     "scheduled": "Ready to publish",
     "published": "Published",
-    "failed": "Needs attention"
+    "failed": "Needs attention",
+    "draft": "Draft on your site"
   },
   "loading": "Loading…",
   "help": "What does this mean?",
@@ -83,6 +84,7 @@
     "legal": "Legal",
     "pricing": "Pricing",
     "freeAnalysis": "Free analysis",
+    "developers": "Developers",
     "about": "About",
     "contact": "Contact",
     "payments": "Payments are processed securely by PayTR, a payment institution licensed by the Central Bank of Türkiye. We never store your card details.",

@@ -4,6 +4,8 @@ export * from './schemas/admin';
 export * from './schemas/sites';
 export * from './schemas/content';
 export * from './schemas/results';
+export * from './schemas/opportunities';
+export * from './schemas/impact';
 export * from './schemas/marketing';
 export * from './schemas/billing';
 export * from './schemas/sales';

@@ -44,12 +44,12 @@ function deps(ai: AIProvider = createFakeAI(), extra: Partial<ContentDeps> = {})
   return { env, ai, http: createFixtureHttpClient(), logger, ...extra };
 }
 
-async function seed(opts: { publishMode?: 'approval' | 'auto'; topics?: number } = {}) {
+async function seed(opts: { cmsStatus?: 'draft' | 'publish'; topics?: number } = {}) {
   const user = await usersRepository.create({ email: `u${Math.random()}@x.com`, name: 'U', passwordHash: null, locale: 'tr' });
   const org = await organizationsRepository.create({ name: 'O', slug: `o-${Math.random()}`, defaultLocale: 'tr' });
   await membershipsRepository.create({ orgId: org.id, userId: user.id, role: 'owner' });
   const site = await sitesRepository.create(org.id, { url: 'https://klinik.example/', domain: 'klinik.example', name: 'Gülüş', timezone: 'Europe/Istanbul' });
-  await sitesRepository.update(org.id, site.id, { contentLanguage: 'tr', country: 'TR', publishMode: opts.publishMode ?? 'approval', onboardingCompletedAt: new Date() });
+  await sitesRepository.update(org.id, site.id, { contentLanguage: 'tr', country: 'TR', cmsStatus: opts.cmsStatus ?? 'publish', onboardingCompletedAt: new Date() });
   await brandProfilesRepository.upsert(org.id, site.id, { brandName: 'Gülüş Diş Kliniği', description: 'İstanbul diş kliniği', source: 'user', tone: 'friendly' });
   await existingPagesRepository.upsertMany(org.id, site.id, [
     { url: 'https://klinik.example/implant', title: 'İmplant tedavisi', h1: 'İmplant', description: null, statusCode: 200, wordCount: 500 },
@@ -113,12 +113,13 @@ describe('generateArticle', () => {
     expect(ai.calls.map((c) => c.operation)).toEqual(['article.research', 'article.draft', 'article.fact_check', 'article.cover']);
   });
 
-  it('otomatik modda kalite eşiğini geçen yazı yayına hazır olur ve yeniden üretim sürümü artırır', async () => {
-    const { orgId, items } = await seed({ publishMode: 'auto' });
+  it('kalite eşiğini geçen yazı da onaya düşer (onaysız yayın yok); yeniden üretim onayı sıfırlar, sürümü artırır', async () => {
+    const { orgId, items } = await seed();
     await generateArticle(deps(), { orgId, contentItemId: items[0]!.id }, final);
-    expect((await contentWorkflowRepository.findItem(orgId, items[0]!.id))?.status).toBe('scheduled');
-    await contentWorkflowRepository.updateItem(orgId, items[0]!.id, { status: 'review' });
+    expect(await contentWorkflowRepository.findItem(orgId, items[0]!.id)).toMatchObject({ status: 'review', approvedAt: null });
+    await contentWorkflowRepository.updateItem(orgId, items[0]!.id, { approvedAt: new Date() });
     await generateArticle(deps(), { orgId, contentItemId: items[0]!.id }, final);
+    expect(await contentWorkflowRepository.findItem(orgId, items[0]!.id)).toMatchObject({ status: 'review', approvedAt: null });
     const article = await articlesRepository.findForItem(orgId, items[0]!.id);
     expect(article?.version).toBe(2);
     // Her üretim sürüm geçmişine yazılır
@@ -152,7 +153,7 @@ describe('generateArticle', () => {
   });
 
   it('kısa taslak bir kez genişletilir; hâlâ kısaysa eşiğin altında kalır ve incelemeye düşer', async () => {
-    const { orgId, items } = await seed({ publishMode: 'auto' });
+    const { orgId, items } = await seed();
     const short = (prompt: string) => {
       const a = fakeArticle(prompt);
       return { ...a, sections: a.sections.map((sec) => ({ ...sec, html: '<p>Kısa bir paragraf burada yer alıyor ve konu anlatılıyor.</p>' })) };
@@ -169,7 +170,7 @@ describe('generateArticle', () => {
     expect(withExpand.calls.map((c) => c.operation)).toContain('article.expand');
     expect(article!.wordCount).toBeGreaterThan(900);
 
-    // Genişletme de başarısızsa: kısa yazı eşiğin altında, otomatik modda bile incelemeye düşer
+    // Genişletme de başarısızsa: kısa yazı eşiğin altında kalır, incelemeye düşer
     await contentWorkflowRepository.updateItem(orgId, items[0]!.id, { status: 'review' });
     const noExpand = new FakeAIProvider({ 'article.research': () => 'n', 'article.draft': short, 'article.fact_check': () => '{}' });
     await generateArticle(deps(noExpand), { orgId, contentItemId: items[0]!.id }, final);
@@ -234,10 +235,10 @@ describe('kapak', () => {
 });
 
 describe('publishArticle', () => {
-  async function scheduledArticle(creds?: StoredCredentials) {
-    const s = await seed();
+  async function scheduledArticle(creds?: StoredCredentials, opts: { cmsStatus?: 'draft' | 'publish'; approved?: boolean } = {}) {
+    const s = await seed({ cmsStatus: opts.cmsStatus });
     await generateArticle(deps(), { orgId: s.orgId, contentItemId: s.items[0]!.id }, final);
-    await contentWorkflowRepository.updateItem(s.orgId, s.items[0]!.id, { status: 'scheduled', plannedAt: new Date(Date.now() - 1000) });
+    await contentWorkflowRepository.updateItem(s.orgId, s.items[0]!.id, { status: 'scheduled', plannedAt: new Date(Date.now() - 1000), approvedAt: opts.approved === false ? null : new Date() });
     if (creds) await connect(s.orgId, s.siteId, creds);
     return s;
   }
@@ -267,7 +268,24 @@ describe('publishArticle', () => {
     expect(calls).toEqual(['GET /wp-json/', 'POST /wp-json/wp/v2/media', 'POST /wp-json/wp/v2/media/5', 'POST /wp-json/wp/v2/posts']);
     const post = JSON.parse(fakeOutbox.at(-1)!.body) as { featured_media: number; status: string };
     expect(post).toMatchObject({ featured_media: 5, status: 'publish' });
-    expect((await contentWorkflowRepository.findItem(orgId, items[0]!.id))?.status).toBe('published');
+    expect(await contentWorkflowRepository.findItem(orgId, items[0]!.id)).toMatchObject({ status: 'published', publishedAs: 'publish' });
+  });
+
+  it('WordPress taslak modu: yazı taslak açılır, bağlantı düzenleyiciye gider', async () => {
+    const { orgId, items } = await scheduledArticle({ kind: 'wordpress', ...FAKE_WORDPRESS }, { cmsStatus: 'draft' });
+    await publishArticle(deps(), { orgId, contentItemId: items[0]!.id }, final);
+    const post = JSON.parse(fakeOutbox.at(-1)!.body) as { status: string };
+    expect(post.status).toBe('draft');
+    expect(await contentWorkflowRepository.findItem(orgId, items[0]!.id)).toMatchObject({ status: 'published', publishedAs: 'draft' });
+    const article = await articlesRepository.findForItem(orgId, items[0]!.id);
+    expect((await publicationsRepository.latestForArticle(orgId, article!.id))?.remoteUrl).toMatch(/\/wp-admin\/post\.php\?post=\d+&action=edit$/);
+  });
+
+  it("onaysız yazı hiçbir zaman CMS'e gönderilmez", async () => {
+    const { orgId, items } = await scheduledArticle({ kind: 'wordpress', ...FAKE_WORDPRESS }, { approved: false });
+    await publishArticle(deps(), { orgId, contentItemId: items[0]!.id }, final);
+    expect(fakeOutbox).toHaveLength(0);
+    expect((await contentWorkflowRepository.findItem(orgId, items[0]!.id))?.status).toBe('scheduled');
   });
 
   it('geçici hatada yeniden dener, son denemede sebebiyle "Sorun var"; yanlış şifre yeniden denenmez', async () => {
@@ -293,14 +311,15 @@ describe('publishArticle', () => {
     const { orgId, items } = await scheduledArticle({ kind: 'kitisel', webUrl: kitiselEnv.WEB_URL, locale: 'tr' });
     const queued: BlogTranslateJobData[] = [];
     await publishArticle(deps(undefined, { env: kitiselEnv, enqueueBlogTranslation: async (d) => void queued.push(d) }), { orgId, contentItemId: items[0]!.id }, final);
-    expect((await contentWorkflowRepository.findItem(orgId, items[0]!.id))?.status).toBe('published');
+    // Site ayarı "yayınla" olsa da Kitisel blogu taslak açar
+    expect(await contentWorkflowRepository.findItem(orgId, items[0]!.id)).toMatchObject({ status: 'published', publishedAs: 'draft' });
     expect(fakeOutbox).toHaveLength(0);
 
     const article = (await articlesRepository.findForItem(orgId, items[0]!.id))!;
     const pub = (await publicationsRepository.latestForArticle(orgId, article.id))!;
     const source = (await blogPostsRepository.findWithCover(pub.remoteId!))!;
     expect(source).toMatchObject({ locale: 'tr', status: 'draft', origin: 'pipeline', translationGroupId: source.id, title: article.title });
-    expect(pub.remoteUrl).toBe(`https://klinik.example/tr/blog/${source.slug}`);
+    expect(pub.remoteUrl).toBe(`https://klinik.example/admin/blog/${source.id}`);
     expect(source.coverData).not.toBeNull();
     expect(queued.map((q) => q.locale).sort()).toEqual(['de', 'en', 'es', 'fr']);
     expect(queued.every((q) => q.sourcePostId === source.id && q.orgId === orgId)).toBe(true);
@@ -325,9 +344,10 @@ describe('publishArticle', () => {
 });
 
 describe('contentTick', () => {
-  it('zamanı gelen yazıyı (bağlantı varsa) yayına, yaklaşan konuyu yazıma gönderir', async () => {
-    const { orgId, siteId, items } = await seed({ topics: 3 });
-    await contentWorkflowRepository.updateItem(orgId, items[0]!.id, { status: 'scheduled', plannedAt: new Date(Date.now() - 60_000) });
+  it('zamanı gelen onaylı yazıyı (bağlantı varsa) yayına, yaklaşan konuyu yazıma gönderir; onaysızı göndermez', async () => {
+    const { orgId, siteId, items } = await seed({ topics: 4 });
+    await contentWorkflowRepository.updateItem(orgId, items[0]!.id, { status: 'scheduled', plannedAt: new Date(Date.now() - 60_000), approvedAt: new Date() });
+    await contentWorkflowRepository.updateItem(orgId, items[3]!.id, { status: 'scheduled', plannedAt: new Date(Date.now() - 60_000), approvedAt: null });
     await contentWorkflowRepository.updateItem(orgId, items[1]!.id, { plannedAt: new Date(Date.now() + 3_600_000) });
     await contentWorkflowRepository.updateItem(orgId, items[2]!.id, { plannedAt: new Date(Date.now() + 30 * 86_400_000) });
 

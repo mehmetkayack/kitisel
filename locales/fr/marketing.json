@@ -203,6 +203,11 @@
     "title": "Pendant que vous dormez, <accent>Kit travaille.</accent>",
     "body": "Commencez par une analyse gratuite de votre site. Vos premières idées de sujets sont prêtes en 60 secondes."
   },
+  "developers": {
+    "metaTitle": "Guide développeur : WordPress, Ghost, Shopify, Webflow, Wix et webhooks · Kitisel",
+    "metaDescription": "Connectez Kitisel à votre site : configuration pas à pas pour chaque plateforme, format des requêtes webhook et exemples de vérification de signature.",
+    "onThisPage": "Sur cette page"
+  },
   "legal": {
     "title": "Documents juridiques",
     "englishOnly": "Ce document est actuellement disponible en anglais et en turc. Vous consultez la version anglaise.",
